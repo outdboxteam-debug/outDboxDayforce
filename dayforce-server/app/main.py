@@ -8,24 +8,29 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asyncio
 from contextlib import suppress
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from routes import user, task, Files, Attendance, holidaycalendar, leave, notification, backup
 from fastapi.middleware.cors import CORSMiddleware
 from database import ensure_indexes
 from services.task_service import taskService
 from services.scheduler import start_scheduler, shutdown_scheduler
 app = FastAPI()
+CLIENT_DIST_DIR = Path(__file__).resolve().parents[2] / "dayforce-client" / "dist"
 
 OVERDUE_TASK_INTERVAL_SECONDS = 300
 
-app.include_router(user.router)
-app.include_router(task.router)
-app.include_router(Files.router)
-app.include_router(Attendance.router)
-app.include_router(holidaycalendar.router)
-app.include_router(leave.router)
-app.include_router(notification.router)
-app.include_router(backup.router)
+for router in (
+    user.router,
+    task.router,
+    Files.router,
+    Attendance.router,
+    holidaycalendar.router,
+    leave.router,
+    notification.router,
+    backup.router,
+):
+    app.include_router(router, prefix="/api")
 
 origins = [
     "http://localhost:5173",
@@ -60,6 +65,33 @@ async def shutdown_event():
             await worker
 
 
-@app.get("/")
-async def root():
-    return {"message": "Welcome to task manager tool!"}
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/{path:path}", include_in_schema=False)
+async def serve_client(path: str = ""):
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API route not found")
+
+    dist_dir = CLIENT_DIST_DIR.resolve()
+    if not dist_dir.is_dir():
+        raise HTTPException(status_code=503, detail="Client build is unavailable")
+
+    requested_file = (dist_dir / path).resolve()
+    try:
+        requested_file.relative_to(dist_dir)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    if requested_file.is_file():
+        return FileResponse(requested_file)
+    if Path(path).suffix:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    index_file = dist_dir / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(status_code=503, detail="Client entry point is unavailable")
+    return FileResponse(index_file)
