@@ -1,0 +1,571 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-darkazure: #04383f;
+  --color-brand-greyolive: #c7b632;
+  --color-blue-50: #f1f8f8;
+  --color-blue-100: #deeeee;
+  --color-blue-200: #c1dddd;
+  --color-blue-300: #99c1c3;
+  --color-blue-400: #6ea0a5;
+  --color-blue-500: #34757c;
+  --color-blue-600: #04383f;
+  --color-blue-700: #032d33;
+  --color-blue-800: #02242a;
+  --color-blue-900: #011a1e;
+  --color-blue-950: #000e10;
+  --color-indigo-50: #faf9ed;
+  --color-indigo-100: #f3f0d2;
+  --color-indigo-200: #e8e1a3;
+  --color-indigo-300: #dcd171;
+  --color-indigo-400: #d1c54a;
+  --color-indigo-500: #c7b632;
+  --color-indigo-600: #a59429;
+  --color-indigo-700: #7d701e;
+  --color-indigo-800: #564d15;
+  --color-indigo-900: #37320d;
+  --color-indigo-950: #1d1b07;
+  --color-amber-50: #faf9ed;
+  --color-amber-100: #f3f0d2;
+  --color-amber-200: #e8e1a3;
+  --color-amber-300: #dcd171;
+  --color-amber-400: #d1c54a;
+  --color-amber-500: #c7b632;
+  --color-amber-600: #a59429;
+  --color-amber-700: #7d701e;
+  --color-amber-800: #564d15;
+  --color-amber-900: #37320d;
+  --color-amber-950: #1d1b07;
+  --color-slate-50: var(--color-blue-50);
+  --color-slate-100: var(--color-blue-100);
+  --color-slate-200: var(--color-blue-200);
+  --color-slate-300: var(--color-blue-300);
+  --color-slate-400: var(--color-blue-400);
+  --color-slate-500: var(--color-blue-500);
+  --color-slate-600: var(--color-blue-600);
+  --color-slate-700: var(--color-blue-700);
+  --color-slate-800: var(--color-blue-800);
+  --color-slate-900: var(--color-blue-900);
+  --color-slate-950: var(--color-blue-950);
+  --color-purple-50: var(--color-indigo-50);
+  --color-purple-100: var(--color-indigo-100);
+  --color-purple-200: var(--color-indigo-200);
+  --color-purple-300: var(--color-indigo-300);
+  --color-purple-400: var(--color-indigo-400);
+  --color-purple-500: var(--color-indigo-500);
+  --color-purple-600: var(--color-indigo-600);
+  --color-purple-700: var(--color-indigo-700);
+  --color-purple-800: var(--color-indigo-800);
+  --color-purple-900: var(--color-indigo-900);
+  --color-purple-950: var(--color-indigo-950);
+  --color-violet-50: var(--color-indigo-50);
+  --color-violet-100: var(--color-indigo-100);
+  --color-violet-200: var(--color-indigo-200);
+  --color-violet-300: var(--color-indigo-300);
+  --color-violet-400: var(--color-indigo-400);
+  --color-violet-500: var(--color-indigo-500);
+  --color-violet-600: var(--color-indigo-600);
+  --color-violet-700: var(--color-indigo-700);
+  --color-violet-800: var(--color-indigo-800);
+  --color-violet-900: var(--color-indigo-900);
+  --color-violet-950: var(--color-indigo-950);
+  --color-yellow-50: var(--color-amber-50);
+  --color-yellow-100: var(--color-amber-100);
+  --color-yellow-200: var(--color-amber-200);
+  --color-yellow-300: var(--color-amber-300);
+  --color-yellow-400: var(--color-amber-400);
+  --color-yellow-500: var(--color-amber-500);
+  --color-yellow-600: var(--color-amber-600);
+  --color-yellow-700: var(--color-amber-700);
+  --color-yellow-800: var(--color-amber-800);
+  --color-yellow-900: var(--color-amber-900);
+  --color-yellow-950: var(--color-amber-950);
+  --color-orange-50: var(--color-amber-50);
+  --color-orange-100: var(--color-amber-100);
+  --color-orange-200: var(--color-amber-200);
+  --color-orange-300: var(--color-amber-300);
+  --color-orange-400: var(--color-amber-400);
+  --color-orange-500: var(--color-amber-500);
+  --color-orange-600: var(--color-amber-600);
+  --color-orange-700: var(--color-amber-700);
+  --color-orange-800: var(--color-amber-800);
+  --color-orange-900: var(--color-amber-900);
+  --color-orange-950: var(--color-amber-950);
+  --color-pink-50: var(--color-amber-50);
+  --color-pink-100: var(--color-amber-100);
+  --color-pink-200: var(--color-amber-200);
+  --color-pink-300: var(--color-amber-300);
+  --color-pink-400: var(--color-amber-400);
+  --color-pink-500: var(--color-amber-500);
+  --color-pink-600: var(--color-amber-600);
+  --color-pink-700: var(--color-amber-700);
+  --color-pink-800: var(--color-amber-800);
+  --color-pink-900: var(--color-amber-900);
+  --color-pink-950: var(--color-amber-950);
+  --color-rose-50: var(--color-amber-50);
+  --color-rose-100: var(--color-amber-100);
+  --color-rose-200: var(--color-amber-200);
+  --color-rose-300: var(--color-amber-300);
+  --color-rose-400: var(--color-amber-400);
+  --color-rose-500: var(--color-amber-500);
+  --color-rose-600: var(--color-amber-600);
+  --color-rose-700: var(--color-amber-700);
+  --color-rose-800: var(--color-amber-800);
+  --color-rose-900: var(--color-amber-900);
+  --color-rose-950: var(--color-amber-950);
+  --color-sky-50: var(--color-blue-50);
+  --color-sky-100: var(--color-blue-100);
+  --color-sky-200: var(--color-blue-200);
+  --color-sky-300: var(--color-blue-300);
+  --color-sky-400: var(--color-blue-400);
+  --color-sky-500: var(--color-blue-500);
+  --color-sky-600: var(--color-blue-600);
+  --color-sky-700: var(--color-blue-700);
+  --color-sky-800: var(--color-blue-800);
+  --color-sky-900: var(--color-blue-900);
+  --color-sky-950: var(--color-blue-950);
+  --color-cyan-50: var(--color-blue-50);
+  --color-cyan-100: var(--color-blue-100);
+  --color-cyan-200: var(--color-blue-200);
+  --color-cyan-300: var(--color-blue-300);
+  --color-cyan-400: var(--color-blue-400);
+  --color-cyan-500: var(--color-blue-500);
+  --color-cyan-600: var(--color-blue-600);
+  --color-cyan-700: var(--color-blue-700);
+  --color-cyan-800: var(--color-blue-800);
+  --color-cyan-900: var(--color-blue-900);
+  --color-cyan-950: var(--color-blue-950);
+}
+
+:root {
+  --brand-darkazure: #04383f;
+  --brand-greyolive: #c7b632;
+  --brand-white: #ffffff;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--brand-white);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* match bg-gray-50 */
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #8caeb1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #eff5f5;
+}
+
+/* Animations */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out forwards;
+}
+
+.nav-hover-effect {
+  transition: all 0.2s ease-in-out !important;
+}
+
+.nav-hover-effect:hover {
+  background-color: #edf4e3 !important;
+  color: var(--brand-darkazure) !important;
+}
+
+/* Rich Text Content Styling */
+.rich-text-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.rich-text-content a {
+  color: var(--brand-darkazure) !important;
+  text-decoration: underline !important;
+  font-weight: 500;
+  transition: color 0.2s;
+  overflow-wrap: anywhere !important;
+  word-break: break-all !important;
+}
+
+.rich-text-content a:hover {
+  color: #032d33 !important;
+}
+
+.rich-text-content p {
+  margin-bottom: 0.5rem;
+}
+
+.rich-text-content p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text-content img {
+  max-width: 100% !important;
+  height: auto;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 6px 0;
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: inline-block;
+}
+
+.rich-text-content img:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.rich-text-content pre,
+.rich-text-content code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  max-width: 100% !important;
+  overflow-x: auto;
+}
+
+.rich-text-content table {
+  max-width: 100% !important;
+  overflow-x: auto;
+  display: block;
+}
+
+/* PrimeReact Editor & Quill Containment and Auto-wrap */
+.p-editor-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 8px !important;
+}
+
+.p-editor-toolbar {
+  max-width: 100% !important;
+  flex-wrap: wrap !important;
+  overflow-x: auto !important;
+}
+
+.p-editor-content {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+
+.p-editor-content .ql-editor {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  white-space: pre-wrap !important;
+}
+
+.p-editor-content .ql-editor * {
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.p-editor-content .ql-editor a {
+  word-break: break-all !important;
+  overflow-wrap: anywhere !important;
+}
+
+.p-editor-content .ql-editor pre,
+.p-editor-content .ql-editor code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+/* ==========================================================
+   GLOBAL DARK THEME SEAMLESS TRANSITION SYSTEM
+   Enables complete app-wide dark mode conversion without 
+   needing to modify every single React file's classes.
+   ========================================================== */
+html.dark,
+html.dark body {
+  background-color: var(--brand-darkazure) !important;
+  color: var(--brand-white) !important;
+}
+
+/* Dark theme card overrides */
+html.dark .bg-white {
+  background-color: #0b454b !important;
+  color: var(--brand-white) !important;
+}
+
+/* Sidebar override */
+html.dark aside#sidebar {
+  background-color: #032d33 !important;
+}
+
+/* Border color mapping */
+html.dark .border-gray-200,
+html.dark .border-gray-150,
+html.dark .border-gray-100,
+html.dark .border-gray-300,
+html.dark border-gray-200,
+html.dark div[id*="-card"],
+html.dark div[id*="-section"] {
+  border-color: #2b5b60 !important;
+}
+
+/* Main background overrides */
+html.dark .bg-gray-50,
+html.dark main.bg-gray-50 {
+  background-color: var(--brand-darkazure) !important;
+}
+
+/* Text color contrast adaptations */
+html.dark .text-gray-900,
+html.dark .text-slate-900,
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+  color: var(--brand-white) !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-slate-700 {
+  color: #d7e5e5 !important;
+}
+
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #adc2c4 !important;
+}
+
+/* Table elements */
+html.dark table {
+  color: #d7e5e5 !important;
+}
+
+html.dark table thead,
+html.dark table thead tr,
+html.dark table thead th {
+  background-color: #032d33 !important;
+  color: #adc2c4 !important;
+  border-bottom: 1px solid #2b5b60 !important;
+}
+
+html.dark table tbody tr {
+  border-bottom: 1px solid #2b5b60 !important;
+}
+
+html.dark table tbody tr:hover {
+  background-color: rgba(199, 182, 50, 0.12) !important;
+}
+
+html.dark table td p {
+  color: #ffffff !important;
+}
+
+/* Hover transitions */
+html.dark .hover\:bg-gray-50:hover,
+html.dark .nav-hover-effect:hover {
+  background-color: rgba(199, 182, 50, 0.18) !important;
+  color: #e8dc79 !important;
+}
+
+/* Form controls */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+  color: #ffffff !important;
+}
+
+html.dark input::placeholder {
+  color: #91acae !important;
+}
+
+/* Scrollbar adjustment for dark mode */
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: #427176;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background-color: #0b454b;
+}
+
+/* ==========================================================
+   ATTENDANCE & SETTINGS COMPONENT SPECIFIC OVERRIDES
+   Overrides hardcoded light theme properties in CSS modules
+   to guarantee seamless dark theme integration.
+   ========================================================== */
+
+/* Attendance Page Stats Boxes & Containers */
+html.dark [class*="statBox"] {
+  background: #0b454b !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid #2b5b60 !important;
+}
+
+html.dark [class*="statBox"] h3,
+html.dark [class*="statBox"] p,
+html.dark [class*="statTitle"] {
+  color: var(--brand-white) !important;
+}
+
+html.dark [class*="container"] {
+  background-color: #0b454b !important;
+  border: 1px solid #2b5b60 !important;
+}
+
+html.dark [class*="searchBox"] div:nth-child(2) {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+}
+
+html.dark [class*="searchBox"] input {
+  color: #ffffff !important;
+}
+
+/* Attendance Table Head Overrides */
+html.dark .table thead,
+html.dark [class*="table"] thead {
+  background-color: #032d33 !important;
+  background: #032d33 !important;
+}
+
+/* Pagination Adaptability */
+html.dark [class*="pagination"] {
+  background-color: #0b454b !important;
+  border-color: #2b5b60 !important;
+}
+
+html.dark [class*="pagination"] div,
+html.dark [class*="pagination"] div p,
+html.dark [class*="pagination"] div span {
+  color: #d7e5e5 !important;
+}
+
+html.dark [class*="pagination"] div input {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+  color: #ffffff !important;
+}
+
+html.dark [class*="pagination"] div:nth-child(2) button {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+  color: #ffffff !important;
+}
+
+/* Calendar & Popups */
+html.dark [class*="calendarContainer"] {
+  background: #0b454b !important;
+  border-color: #2b5b60 !important;
+}
+
+html.dark [class*="holidayPopupList"] {
+  background: #0b454b !important;
+  border-color: #2b5b60 !important;
+}
+
+html.dark [class*="holidayName"] {
+  color: #ffffff !important;
+}
+
+html.dark [class*="dateBadge"] {
+  background: #564d15 !important;
+}
+
+/* Settings Page Component System */
+html.dark [class*="SettingContainer"] {
+  background-color: #0b454b !important;
+  border: 1px solid #2b5b60 !important;
+}
+
+html.dark [class*="SettingList"] {
+  border-bottom-color: #2b5b60 !important;
+}
+
+html.dark [class*="SettingList"] p {
+  color: #d7e5e5 !important;
+}
+
+html.dark [class*="SettingList"] p:hover {
+  border-bottom-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html.dark [class*="passwordRules"] {
+  background-color: #032d33 !important;
+  border: 1px solid #2b5b60 !important;
+}
+
+html.dark [class*="passwordRules"] h4,
+html.dark [class*="passwordRules"] p {
+  color: #d7e5e5 !important;
+}
+
+html.dark [class*="Info_form"] div label {
+  color: #adc2c4 !important;
+}
+
+html.dark [class*="inputdDiv"] {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+}
+
+html.dark [class*="inputdDiv"] input {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.dark [class*="Info_form"] div input {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+  color: #ffffff !important;
+}
+
+html.dark [class*="gender"] div label,
+html.dark [class*="empStatus"] label {
+  color: #d7e5e5 !important;
+}
+
+html.dark [class*="checkCommAddress"] p {
+  color: #d7e5e5 !important;
+}

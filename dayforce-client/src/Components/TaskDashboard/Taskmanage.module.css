@@ -1,0 +1,304 @@
+.container {
+  width: calc(98% - 20px);
+  padding: 10px;
+  margin: 0 auto;
+  font-family: 'Roboto', sans-serif;
+  height: calc(85vh - 53.57px);
+  overflow-y: scroll;
+  background-color: white;
+  border-radius: 10px;
+
+}
+
+.header {
+  width: calc(98% - 20px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px auto;
+}
+
+.header button {
+  all: unset;
+  background: var(--brand-darkazure);
+  padding: 10px;
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.searchBox {
+  width: 85%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.searchBox div {
+
+  border-radius: 10px;
+  place-items: center;
+  padding: 2px;
+
+}
+
+.searchBox div:nth-child(1) {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding-left: 13px;
+  margin: 0 auto;
+  background-color: #F9FAFb;
+  justify-content: space-evenly;
+  border: 2px solid #374151;
+
+}
+
+.filter {
+  display: flex;
+  gap: 20px;
+}
+
+.filter div {
+  background: none !important;
+  width: 50% !important;
+}
+
+.searchBox div select {
+  height: 30px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  background: none;
+  border: 1px solid gray;
+  padding: 5px;
+  border-radius: 8px;
+}
+
+.searchBox div input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: none;
+}
+
+.tableDiv {
+  margin-top: 10px;
+  overflow-y: scroll;
+  height: calc(60vh - 71px);
+}
+
+.table {
+
+  width: 100vw;
+  table-layout: auto;
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-family: 'Roboto', sans-serif !important;
+
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: azure;
+}
+
+
+
+thead,
+.table tr td {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #6B7280;
+  text-align: center;
+}
+
+td p {
+  font-size: 14px !important;
+}
+
+.table th,
+.table td {
+  padding: 5px;
+  text-align: center;
+}
+
+
+.spandot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+.priority{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px !important;
+}
+
+.noData {
+  width: 70vw;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.noData p {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #374151;
+
+}
+
+
+
+.process,
+.Completed,
+.OverDue {
+  border-radius: 50px;
+  font-weight: 600;
+  padding: 5px !important;
+}
+
+.process {
+  background: #FEF9C3;
+  color: #854D0E !important;
+}
+
+.Completed {
+  color: #166534 !important;
+  background: #DCFCE7;
+}
+
+.OverDue {
+  background-color: rgb(254, 226, 226);
+  color: rgb(239, 68, 68) !important;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.edit {
+  color: var(--brand-darkazure);
+  cursor: pointer;
+}
+
+.delete {
+  color: #dc3545;
+  cursor: pointer;
+}
+
+.pagination {
+  width: 95%;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  background-color: #ffffff;
+  padding: 10px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 4px;
+}
+
+.pagination div input {
+  width: 50px;
+  padding: 0 !important;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 20px;
+  color: #374151;
+  text-align: center;
+
+}
+
+.pagination div:nth-child(2) {
+  display: flex;
+}
+
+.pagination div:nth-child(2) button {
+
+  padding: 2px 10px !important;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 400;
+  border: 1px solid #D1D5DB;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+
+@media screen and (max-width: 650px) {
+  .container {
+    width: 73vw;
+    height: calc(86vh - 71px);
+    margin: 0 auto;
+
+  }
+  .pagination{
+    justify-content: center;
+  }
+  h2 {
+    font-size: 20px !important;
+  }
+
+  .header button {
+    padding: 5px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+
+  .searchBox {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .searchBox div {
+    padding: 2px;
+    border-radius: 5px;
+  }
+
+  table {
+    table-layout: auto;
+  }
+
+  th,
+  td {
+    padding: 10px;
+    text-align: left;
+  }
+
+  .tableDiv {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .process,
+  .Completed,
+  .OverDue {
+    width: 90px;
+    font-size: 9px !important;
+    text-align: center;
+  }
+
+  .pagination div:nth-child(2) button,
+  .pagination div:nth-child(2) p {
+    padding: 2px 8px !important;
+  }
+
+}

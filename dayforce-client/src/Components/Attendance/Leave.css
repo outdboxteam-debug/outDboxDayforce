@@ -1,0 +1,40 @@
+
+.present{
+    background-color: #DCFCE7;
+    color: #166534;
+
+}
+.today-date{
+    background-color: var(--brand-darkazure);
+    color: white;
+}
+.full-leave {
+    background-color: #FEF2F2;
+    color: #991B1B;
+  }
+  
+  .half-leave {
+    background-color: #ffa94056;
+    color: #f79928;
+  }
+  
+  .second-half-leave {
+    background-color: #ffec3d5b;
+    color: #ffe600;
+  }
+.full-leave,
+.half-leave,
+.second-half-leave,
+.today-date,
+.present {
+    /* margin: 2px  !important; */
+    padding: 5px  !important;
+    border-radius: 8px  !important;
+}
+.react-calendar__navigation{
+  justify-content: center;
+  align-items: center;
+}
+.react-calendar__navigation__arrow ,.react_calendar__navigation__label{
+  text-align: center;
+}

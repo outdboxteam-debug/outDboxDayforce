@@ -1,0 +1,5 @@
+dispatch:
+- url: "dayforce.bhavanamsc2c.com"
+  service: dayforce
+- url: "admin.bhavanamsc2c.com"
+  service: default

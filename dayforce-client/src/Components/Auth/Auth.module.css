@@ -1,0 +1,159 @@
+.AuthContainer{
+    width: 100vw;
+    display: flex;
+    height: calc(100vh - 53.57px );
+}
+.BgImg{
+    background-image: url('../../assets//Images/bgimage.png');
+    background-repeat: no-repeat;
+    background-size:100% 100%;
+    width: 65vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #FFF;
+}
+.BgImg h1{
+    width: 300px;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 28px;
+    font-family: 'Roboto',sans-serif;
+    margin: 0 0 0px 17px;
+    
+}
+.BgImg p{
+    width: 350px;
+    text-align: center;
+    font-size:  15px;  
+    font-weight: 500;
+    line-height: 20px;
+    color: black;
+    margin: 30px 0 0px 17px !important;
+}
+.loginContainer{
+    width: 35vw;
+    height: calc(100vh - 53.57px );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    background-color: white;
+}
+.FormContainer{
+    width: 30vw;
+    margin: 0 auto;
+}
+.logBox{
+    text-align: center;
+    margin-bottom: 10px;
+    font-family: 'Roboto',sans-serif;
+    
+}
+.logBox h1{
+    font-size: 25px;
+    font-weight: bold;
+    line-height: 25px;
+    letter-spacing: -0.75px;
+}
+.logBox p{
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 30px;
+    letter-spacing: -0.75px;
+}
+.logBox hr{
+    width: 30vw;
+    margin: 0 auto;
+}
+.Form{
+    
+    font-family: 'Roboto',sans-serif !important;
+}
+.FormDiv{
+    width: 25vw;
+    display: flex;
+    flex-direction: column;
+    margin:5px auto;
+}
+.Form div label{
+    
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    color: #111827;
+}
+.FormDiv p{
+    font-size: 15px;
+    font-weight: 500;
+}
+.FormDiv  a{
+    color: blue !important;
+    text-decoration: underline !important;
+    cursor: pointer !important;
+}
+.InputBox{
+    width: 24vw;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    background-color: white;
+    border: 1px solid #6B7280;
+    border-radius: 5px;
+}
+.InputBox input{
+    width: 20vw;
+    font-size: 15px;
+    font-weight: normal;
+    line-height: 24px;
+    border: none;
+    outline: none;
+    color: #9CA3AF;
+    background:none;
+    padding: 5px;
+    margin: 0;
+    height: 24px;
+}
+.Formbtn{
+    width: 10vw;
+    margin: 0 auto;
+    margin-top: 10px;
+    padding: 10px;
+    background-color: var(--brand-darkazure);
+    border-radius: 5px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    color: white;
+    cursor: pointer;
+}
+.Formbtn button{
+    all: unset;
+
+}
+.Formbtn:hover{
+    opacity: .5;
+}
+@media(max-width:650px){
+    .AuthContainer{
+        flex-direction: column;
+    }
+    .BgImg{
+        display: none;
+    }   
+    .loginContainer,.FormContainer{
+        width: 100vw;
+    } 
+    .FormDiv,.InputBox input,.InputBox,.logBox hr{
+        width: 90vw;
+    }
+    .Formbtn{
+        width: 50vw;
+    }
+
+}

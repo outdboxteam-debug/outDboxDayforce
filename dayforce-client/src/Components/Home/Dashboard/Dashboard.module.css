@@ -1,0 +1,184 @@
+/* Dashboard.module.css */
+.dashboard {
+  width: calc(98% - 20px);
+  padding: 10px;
+  font-family: 'Roboto', sans-serif;
+  height: calc(90vh - 53.57px);
+  overflow-y: scroll;
+
+
+}
+
+.dashboardtitle {
+  width: calc(98% - 20px);
+  display: flex;
+  justify-content: space-between;
+  padding: 5px;
+}
+
+h2 {
+  font-size: 24px !important;
+  font-family: 'Roboto', sans-serif;
+  /* margin-bottom: 20px; */
+  color: #111827;
+}
+
+.dashboardtitle div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 137.94px;
+  height: 40px;
+  border-radius: 4px;
+  background: var(--brand-darkazure);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dashboardtitle div p {
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  font-weight: normal;
+  line-height: 24px;
+  text-align: center;
+  color: white;
+  margin: 0;
+}
+
+.statsGrid,
+.chartsContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.statCard {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  font-family: "Roboto", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 28px;
+  color: #111827;
+}
+
+.statCard h3 {
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 36px
+}
+
+.icon {
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.chartInfo {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.chartInfo div p {
+  font-size: 13px;
+  font-weight: normal;
+  color: #6B7280;
+}
+
+.chartInfo div span {
+  width: 33px;
+  height: 14px;
+}
+
+.chartsContainer h4,
+.recentTasks h4 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: left;
+}
+
+.chartBox {
+  padding: 10px;
+  height: 300px;
+  border-radius: 8px;
+  text-align: center;
+  /* width: 45%; */
+}
+
+.recentTasks {
+  margin-top: 20px;
+}
+
+.taskCard {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 10px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.taskTitle {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.taskCard div small {
+  font-size: 14px;
+  color: #6B7280;
+}
+
+.taskStatus {
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.barChart {
+  margin: 0 auto;
+}
+
+@media screen and (max-width: 650px) {
+  .barChart {
+    width: 100% !important;
+    height: 78% !important;
+    padding: 10px;
+    margin: 0 auto;
+  }
+
+  .chartBox {
+    padding: 9px;
+  }
+
+  .chartInfo {
+    justify-content: flex-start;
+  }
+
+  .taskCard div small {
+    font-size: 10px;
+  }
+
+  .taskStatus {
+    width: 110px;
+    font-size: 10px;
+    text-align: center;
+  }
+}
