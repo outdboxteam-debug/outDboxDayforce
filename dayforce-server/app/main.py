@@ -1,5 +1,6 @@
 import sys
 import os
+import logging
 from pathlib import Path
 
 # Ensure the app directory is always in sys.path
@@ -17,6 +18,8 @@ from services.task_service import taskService
 from services.scheduler import start_scheduler, shutdown_scheduler
 app = FastAPI()
 CLIENT_DIST_DIR = Path(__file__).resolve().parents[2] / "dayforce-client" / "dist"
+IS_VERCEL = os.getenv("VERCEL") == "1"
+logger = logging.getLogger(__name__)
 
 OVERDUE_TASK_INTERVAL_SECONDS = 300
 
@@ -52,11 +55,16 @@ async def run_overdue_task_worker():
 @app.on_event("startup")
 async def startup_event():
     ensure_indexes()
+    if IS_VERCEL:
+        logger.info("Skipping in-process background jobs on Vercel; configure scheduled jobs separately.")
+        return
     app.state.overdue_task_worker = asyncio.create_task(run_overdue_task_worker())
     start_scheduler()
 
 @app.on_event("shutdown")
 async def shutdown_event():
+    if IS_VERCEL:
+        return
     shutdown_scheduler()
     worker = getattr(app.state, "overdue_task_worker", None)
     if worker:
@@ -70,28 +78,29 @@ async def health():
     return {"status": "ok"}
 
 
-@app.get("/", include_in_schema=False)
-@app.get("/{path:path}", include_in_schema=False)
-async def serve_client(path: str = ""):
-    if path == "api" or path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="API route not found")
+if not IS_VERCEL:
+    @app.get("/", include_in_schema=False)
+    @app.get("/{path:path}", include_in_schema=False)
+    async def serve_client(path: str = ""):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API route not found")
 
-    dist_dir = CLIENT_DIST_DIR.resolve()
-    if not dist_dir.is_dir():
-        raise HTTPException(status_code=503, detail="Client build is unavailable")
+        dist_dir = CLIENT_DIST_DIR.resolve()
+        if not dist_dir.is_dir():
+            raise HTTPException(status_code=503, detail="Client build is unavailable")
 
-    requested_file = (dist_dir / path).resolve()
-    try:
-        requested_file.relative_to(dist_dir)
-    except ValueError:
-        raise HTTPException(status_code=404, detail="Not found")
+        requested_file = (dist_dir / path).resolve()
+        try:
+            requested_file.relative_to(dist_dir)
+        except ValueError:
+            raise HTTPException(status_code=404, detail="Not found")
 
-    if requested_file.is_file():
-        return FileResponse(requested_file)
-    if Path(path).suffix:
-        raise HTTPException(status_code=404, detail="Not found")
+        if requested_file.is_file():
+            return FileResponse(requested_file)
+        if Path(path).suffix:
+            raise HTTPException(status_code=404, detail="Not found")
 
-    index_file = dist_dir / "index.html"
-    if not index_file.is_file():
-        raise HTTPException(status_code=503, detail="Client entry point is unavailable")
-    return FileResponse(index_file)
+        index_file = dist_dir / "index.html"
+        if not index_file.is_file():
+            raise HTTPException(status_code=503, detail="Client entry point is unavailable")
+        return FileResponse(index_file)

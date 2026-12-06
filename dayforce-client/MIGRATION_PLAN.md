@@ -11,29 +11,24 @@ Completed in the current client/server worktrees:
 - Removed AWS/S3 and Mailjet environment entries from the server `.env`, and updated its `MONGODB_URL` to the connection string supplied by the owner.
 - Removed S3 upload/download/delete code and UI, S3 backup integration, AWS/Mailjet dependencies, and S3-specific API routes. Existing SMTP email sending and local backup generation remain.
 - Removed the `/orgchart` route, home-page tab, sidebar entry, chart files, and chart dependencies. Employee/team records were not changed.
-- Kept existing email addresses, account identifiers, and Git remotes unchanged.
+- Kept existing email addresses and account identifiers. Removed the old nested remotes and connected the parent repository to the new repository.
 
-Still pending: new repository creation, monorepo/Vercel setup, OutDBox UI branding, new email/domain details, and a durable production backup decision. No Git remote/history or AWS bucket data has been changed.
+Still pending: deploying and smoke-testing the Vercel multi-service project, replacing the in-process overdue-task worker and weekly backup scheduler with a supported scheduled mechanism, new email/domain details, and a durable production backup decision. Local Git histories and AWS bucket data have not been deleted.
 
-## Baseline before this update
+## Deployment configuration
 
-- `dayforce-client` and `dayforce-server` are separate Git repositories. Both `origin` remotes point to `bhavanamsc2c`; the client has an untracked `src/assets/Logo.png` that should be preserved.
-- The client is a Vite/React app. Its Vercel config currently only rewrites requests to the SPA entry point.
-- `src/Api/api.js` hardcodes the Cloud Run server URL. `src/Api/Task.js` also contains a direct `localhost:5000` file request.
-- The client has an `/orgchart` route and renders the organization chart in the home-page tabs. Two org-chart packages are listed in `package.json`.
-- Brand remnants include `BHMC2C`, Bhavanam logos/copyright, `bhavanamsc2c` domains, and Dayforce titles/URLs. Some occurrences are actual email addresses, not just display branding.
-- AWS S3 is used for task attachments, profile images, and Quill images. The server also uses S3 for backup uploads/listing/retention. The server already has a MongoDB GridFS upload path, but the client primarily uses S3 upload helpers.
-- `MJ_FROM_EMAIL` is not used by current application code. Email sending currently uses SMTP configuration (`MAIL_FROM` and SMTP credentials); this plan removes Mailjet-specific configuration/dependency only and leaves SMTP behavior alone.
-- The FastAPI startup currently launches a continuous overdue-task worker and an APScheduler weekly backup. These cannot be assumed to run reliably inside Vercel serverless functions.
-- The server uses MongoDB, and uploaded files/metadata are already represented in MongoDB in some paths.
+- The parent repository contains the `dayforce-client` and `dayforce-server` source directories.
+- Root `vercel.json` defines Vite and FastAPI services in one Vercel project. `/api/*` and `/health` route to FastAPI; all other paths route to the client with an SPA fallback.
+- The client uses same-origin `/api/` by default, so no client-to-server service binding is needed: browser requests enter through the public rewrite.
+- Vercel runs the API as serverless functions. The in-process overdue worker and APScheduler are skipped when `VERCEL=1`; scheduled work still needs a supported external/scheduled mechanism.
+- Render's root Dockerfile remains available for the single-container deployment path.
 
 ## Proposed target layout
 
 ```text
 OutDBox/
-  client/       # existing Vite application
-  server/       # existing FastAPI application
-  api/          # Vercel Python function entry point / API adapter
+  dayforce-client/
+  dayforce-server/
   vercel.json
 ```
 
@@ -49,13 +44,13 @@ Before adopting this topology, validate Vercel's current Python runtime, functio
 - Preserve the existing repositories and their history until the new repository builds, deploys, and passes acceptance checks. Do not delete either `.git` directory or archive/delete the old GitHub repositories as part of the code migration.
 - Keep existing `bhavanamsc2c.com` email addresses and account identifiers until the owner provides the new email/domain details. Do not rewrite email delivery or authentication data before then.
 
-### 2. Consolidate and deploy the application
+### 2. Deploy the monorepo
 
-- Move the client and server into the monorepo layout and provide one root-level deployment configuration.
-- Add the Vercel API entry point and route `/api/*` to FastAPI; retain SPA fallback behavior for client-side routes.
+- Keep the client and server as source directories in the monorepo and configure their Vercel services at the repository root.
+- Route `/api/*` to the FastAPI service; retain SPA fallback behavior for client-side routes.
 - Replace hardcoded client API hosts (including the `localhost:5000` file request) with the same-origin API path.
 - Move secrets/configuration to Vercel environment variables. Keep MongoDB external; do not rely on Vercel local disk for durable state.
-- Remove the in-process overdue worker and scheduler from application startup. Replace them with bounded, authenticated scheduled Vercel functions where suitable, or another explicitly selected scheduler/backup service.
+- Replace the in-process overdue worker and scheduler with bounded, authenticated scheduled functions where suitable, or another explicitly selected scheduler/backup service.
 - Validate API routes, CORS/auth behavior, function limits, and production build/deployment before switching traffic.
 
 ### 3. Apply OutDBox branding

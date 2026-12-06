@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "dayforce-client": {
+      "root": "dayforce-client",
+      "framework": "vite",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/"
+        }
+      ]
+    },
+    "dayforce-server": {
+      "root": "dayforce-server",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "dayforce-server"
+      }
+    },
+    {
+      "source": "/health",
+      "destination": {
+        "service": "dayforce-server"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "dayforce-client"
+      }
+    }
+  ]
+}
