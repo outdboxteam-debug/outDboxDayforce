@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_URL } from "./api";
+import { decodeAuthToken } from "../utils/authToken";
 const AUTH_API_URL = API_URL + "users/"
 
 // Helper to get token from local or session storage
@@ -27,15 +28,23 @@ export const UserRegister = async (newUser) => {
 export const UserLogin = async (email, password, rememberMe = false) => {
     try {
         const response = await axios.post(`${AUTH_API_URL}login`, { email, password });
+        const token = response.data?.token;
+        const decodedToken = decodeAuthToken(token);
+        if (!decodedToken || !Number.isFinite(decodedToken.exp) || Date.now() >= decodedToken.exp * 1000) {
+            return {
+                status: 502,
+                message: response.data?.error || "The server returned an invalid login token.",
+            };
+        }
 
         window.localStorage.setItem('password', password)
         window.localStorage.setItem('userData', JSON.stringify(response.data.user));
 
         if (rememberMe) {
-            localStorage.setItem('token', response.data.token);
+            localStorage.setItem('token', token);
             sessionStorage.removeItem('token'); // Clear session if existing
         } else {
-            sessionStorage.setItem('token', response.data.token);
+            sessionStorage.setItem('token', token);
             localStorage.removeItem('token'); // Clear local if existing
         }
 
