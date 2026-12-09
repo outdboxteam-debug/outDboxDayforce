@@ -1,8 +1,44 @@
 import os
 import smtplib
+import requests
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import List, Optional
+
+
+def _send_via_brevo_api(
+    api_key: str,
+    mail_from: str,
+    recipients: List[str],
+    subject: str,
+    html_content: str,
+    reply_to: Optional[str] = None,
+) -> bool:
+    """Send an HTML email via Brevo's HTTP API (works without SMTP IP whitelisting)."""
+    payload = {
+        "sender": {"email": mail_from},
+        "to": [{"email": r} for r in recipients],
+        "subject": subject,
+        "htmlContent": html_content,
+    }
+    if reply_to:
+        payload["replyTo"] = {"email": reply_to}
+
+    try:
+        resp = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={"api-key": api_key, "Content-Type": "application/json"},
+            json=payload,
+            timeout=15,
+        )
+        if 200 <= resp.status_code < 300:
+            print(f"Email sent via Brevo HTTP API to {recipients}")
+            return True
+        print(f"Brevo HTTP API error ({resp.status_code}): {resp.text}")
+        return False
+    except Exception as e:
+        print(f"Failed to send email via Brevo HTTP API: {e}")
+        return False
 
 
 def _send_smtp_email(
@@ -11,40 +47,54 @@ def _send_smtp_email(
     html_content: str,
     reply_to: Optional[str] = None,
 ) -> bool:
-    """Send an HTML email using configured SMTP settings (Brevo by default)."""
+    """Send an HTML email using configured SMTP settings (with optional Brevo HTTP API fallback)."""
     mail_server = os.environ.get("MAIL_SERVER", "smtp-relay.brevo.com")
     mail_port = int(os.environ.get("MAIL_PORT", 587))
     mail_username = os.environ.get("MAIL_USERNAME")
     mail_password = os.environ.get("MAIL_PASSWORD")
     mail_from = os.environ.get("MAIL_FROM")
-
-    if not all([mail_username, mail_password, mail_from]):
-        print("Missing SMTP credentials, skipping email.")
-        return False
+    brevo_api_key = os.environ.get("BREVO_API_KEY")
 
     clean_recipients = [r.strip() for r in recipients if r and r.strip()]
     if not clean_recipients:
         print("No recipients found, skipping email.")
         return False
 
-    msg = MIMEMultipart()
-    msg["From"] = mail_from
-    msg["To"] = ", ".join(clean_recipients)
-    msg["Subject"] = subject
-    if reply_to:
-        msg["Reply-To"] = reply_to
-    msg.attach(MIMEText(html_content, "html"))
-
-    try:
-        with smtplib.SMTP(mail_server, mail_port, timeout=15) as server:
-            server.starttls()
-            server.login(mail_username, mail_password)
-            server.sendmail(mail_from, clean_recipients, msg.as_string())
-        print(f"Email sent successfully to {clean_recipients}")
-        return True
-    except Exception as e:
-        print(f"Failed to send email: {e}")
+    if not mail_from:
+        print("Missing MAIL_FROM, skipping email.")
         return False
+
+    if all([mail_username, mail_password]):
+        msg = MIMEMultipart()
+        msg["From"] = mail_from
+        msg["To"] = ", ".join(clean_recipients)
+        msg["Subject"] = subject
+        if reply_to:
+            msg["Reply-To"] = reply_to
+        msg.attach(MIMEText(html_content, "html"))
+
+        try:
+            with smtplib.SMTP(mail_server, mail_port, timeout=15) as server:
+                server.starttls()
+                server.login(mail_username, mail_password)
+                server.sendmail(mail_from, clean_recipients, msg.as_string())
+            print(f"Email sent successfully to {clean_recipients}")
+            return True
+        except Exception as e:
+            print(f"Failed to send email via SMTP: {e}")
+            if brevo_api_key:
+                return _send_via_brevo_api(
+                    brevo_api_key, mail_from, clean_recipients, subject, html_content, reply_to
+                )
+            return False
+
+    if brevo_api_key:
+        return _send_via_brevo_api(
+            brevo_api_key, mail_from, clean_recipients, subject, html_content, reply_to
+        )
+
+    print("Missing SMTP/Brevo credentials, skipping email.")
+    return False
 
 
 def send_leave_email_background(leave_data: dict):
