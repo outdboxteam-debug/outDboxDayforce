@@ -11,7 +11,7 @@ from contextlib import suppress
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from routes import user, task, Files, Attendance, holidaycalendar, leave, notification, backup
+from routes import user, task, Files, Attendance, holidaycalendar, leave, notification, backup, org
 from fastapi.middleware.cors import CORSMiddleware
 from database import ensure_indexes
 from services.task_service import taskService
@@ -32,6 +32,7 @@ for router in (
     leave.router,
     notification.router,
     backup.router,
+    org.router,
 ):
     app.include_router(router, prefix="/api")
 

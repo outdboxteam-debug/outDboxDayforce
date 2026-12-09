@@ -7,9 +7,9 @@ import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, Any, List, Optional
+import json
 from dotenv import load_dotenv
-from pymongo import MongoClient
-import bson.json_util
+from database import db, COLLECTION_NAMES
 
 load_dotenv()
 
@@ -18,8 +18,7 @@ if not logger.handlers:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
 # Environment configurations
-MONGODB_URL = os.getenv("MONGODB_URL", "")
-DATABASE_NAME = os.getenv("DATABASE_NAME", "BHMDayforce")
+DATABASE_NAME = os.getenv("COUCHBASE_BUCKET", os.getenv("DATABASE_NAME", "BHMDayforce"))
 BACKUP_DIR = os.getenv("BACKUP_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "backups"))
 BACKUP_RETENTION_DAYS = int(os.getenv("BACKUP_RETENTION_DAYS", "30"))
 
@@ -50,96 +49,55 @@ class BackupService:
         return backup_path
 
     @staticmethod
-    def dump_via_mongodump(out_dir: Path) -> Dict[str, Any]:
-        """Attempt to export database using mongodump CLI tool."""
-        import subprocess
-
-        mongodump_bin = shutil.which("mongodump")
-        if not mongodump_bin:
-            raise FileNotFoundError("mongodump binary not found in system PATH")
-
-        logger.info(f"Running mongodump for database '{DATABASE_NAME}'...")
-        cmd = [
-            mongodump_bin,
-            f"--uri={MONGODB_URL}",
-            f"--db={DATABASE_NAME}",
-            f"--out={str(out_dir)}"
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
-        logger.info(f"mongodump completed successfully: {result.stdout.strip()[:200]}")
-        return {"method": "mongodump", "details": result.stdout.strip()}
-
-    @staticmethod
-    def dump_via_pymongo(out_dir: Path) -> Dict[str, Any]:
-        """
-        Fallback export using PyMongo.
-        Streams each collection into line-delimited BSON/JSON and extracts indexes.
-        """
-        logger.info(f"Using PyMongo fallback exporter for database '{DATABASE_NAME}'...")
-        client = MongoClient(MONGODB_URL, serverSelectionTimeoutMS=10000)
-        db = client[DATABASE_NAME]
-
+    def dump_via_couchbase(out_dir: Path) -> Dict[str, Any]:
+        """Export each Couchbase collection into line-delimited JSON and metadata."""
+        logger.info(f"Exporting Couchbase bucket '{DATABASE_NAME}'...")
         target_dir = out_dir / DATABASE_NAME
         target_dir.mkdir(parents=True, exist_ok=True)
 
-        collections = db.list_collection_names()
         collections_count = 0
         total_documents = 0
         summary_info = {}
 
-        for coll_name in collections:
-            if coll_name.startswith("system."):
-                continue
-
+        for coll_name in COLLECTION_NAMES:
             coll = db[coll_name]
             coll_file = target_dir / f"{coll_name}.json"
             meta_file = target_dir / f"{coll_name}.metadata.json"
 
             doc_count = 0
+            docs = list(coll.find({}))
             with open(coll_file, "w", encoding="utf-8") as f:
-                # Iterate in batches to be memory-efficient
-                cursor = coll.find({}, batch_size=500)
-                for doc in cursor:
-                    f.write(bson.json_util.dumps(doc) + "\n")
+                for doc in docs:
+                    f.write(json.dumps(doc, default=str) + "\n")
                     doc_count += 1
 
-            # Save indexes metadata
-            try:
-                indexes = list(coll.list_indexes())
-                with open(meta_file, "w", encoding="utf-8") as mf:
-                    mf.write(bson.json_util.dumps({
-                        "indexes": indexes,
+            with open(meta_file, "w", encoding="utf-8") as mf:
+                json.dump(
+                    {
                         "collection": coll_name,
                         "document_count": doc_count,
-                        "exported_at": datetime.now(timezone.utc).isoformat()
-                    }, indent=2))
-            except Exception as e:
-                logger.warning(f"Could not export indexes for {coll_name}: {e}")
+                        "exported_at": datetime.now(timezone.utc).isoformat(),
+                    },
+                    mf,
+                    indent=2,
+                )
 
             summary_info[coll_name] = doc_count
             total_documents += doc_count
             collections_count += 1
             logger.info(f"Exported collection '{coll_name}': {doc_count} documents")
 
-        client.close()
         return {
-            "method": "pymongo_json",
+            "method": "couchbase_json",
             "collections_count": collections_count,
             "total_documents": total_documents,
-            "collection_breakdown": summary_info
+            "collection_breakdown": summary_info,
         }
 
     @classmethod
     def dump_database(cls, out_dir: Path) -> Dict[str, Any]:
-        """Perform dump, attempting mongodump first, then falling back to PyMongo."""
-        if shutil.which("mongodump"):
-            try:
-                return cls.dump_via_mongodump(out_dir)
-            except Exception as e:
-                logger.warning(f"mongodump execution failed, falling back to PyMongo: {e}")
-                return cls.dump_via_pymongo(out_dir)
-        else:
-            return cls.dump_via_pymongo(out_dir)
+        """Perform Couchbase database export."""
+        return cls.dump_via_couchbase(out_dir)
 
     @classmethod
     def create_zip_archive(cls, source_dir: Path, output_zip_path: Path) -> int:

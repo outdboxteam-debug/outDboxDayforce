@@ -1,6 +1,5 @@
 from database import user_collection, Admin_collection
 from models.user_models import UserLogin, UserRegister, UserUpdate, ResetPasswordRequest
-from bson import ObjectId
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from passlib.context import CryptContext
@@ -56,6 +55,10 @@ class UserService:
                 return JSONResponse(
                     status_code=400, content={"error": "User not found"}
                 )
+            if userExist.get("isDisabled"):
+                return JSONResponse(
+                    status_code=403, content={"error": "Your account has been disabled. Please contact an Admin."}
+                )
             if not UserService.verify_password(user.password, userExist["password"]):
                 return JSONResponse(
                     status_code=400, content={"error": "Invalid password"}
@@ -88,14 +91,18 @@ class UserService:
     @staticmethod
     def update_user(payload, user: UserUpdate):
         try:
-            userExist = user_collection.find_one({"_id": ObjectId(payload["user_id"])})
+            userExist = user_collection.find_one({"_id": payload["user_id"]})
             if userExist == None:
                 return JSONResponse(
                     status_code=400, content={"error": "User not found"}
                 )
+            if userExist.get("isDisabled"):
+                return JSONResponse(
+                    status_code=403, content={"error": "Your account has been disabled. Please contact an Admin."}
+                )
             updated_user = user.model_dump()
             user_collection.update_one(
-                {"_id": ObjectId(payload["user_id"])}, {"$set": updated_user}
+                {"_id": payload["user_id"]}, {"$set": updated_user}
             )
             return JSONResponse(
                 status_code=200, content={"message": "User updated successfully"}
@@ -114,7 +121,8 @@ class UserService:
                 usersData.append({
                     "email":user["email"],
                     "userName":user.get("userName",""),
-                    "isAdmin":user["isAdmin"],
+                    "isAdmin":bool(user.get("isAdmin", False)),
+                    "isDisabled":bool(user.get("isDisabled", False)),
                     "id":user["id"]
                 })
                 del user["password"]
@@ -126,7 +134,7 @@ class UserService:
     @staticmethod
     def get_user(payload):
         try:
-            user = user_collection.find_one({"_id": ObjectId(payload['user_id'])})
+            user = user_collection.find_one({"_id": payload['user_id']})
             if user == None:
                 return JSONResponse(
                     status_code=400, content={"error": "User not found"}
@@ -149,6 +157,10 @@ class UserService:
             if userExist == None:
                 return JSONResponse(
                     status_code=400, content={"error": "User not found"}
+                )
+            if userExist.get("isDisabled"):
+                return JSONResponse(
+                    status_code=403, content={"error": "Your account has been disabled. Please contact an Admin."}
                 )
             user_collection.update_one(
                 {"email": user.email}, {"$set": {"password": UserService.hash_password(user.password)}}
@@ -226,6 +238,52 @@ class UserService:
             return JSONResponse(status_code=500, content={"error": str(e)})
 
     @staticmethod
+    def admin_update_user_status(user_id: str, is_disabled: bool, payload: dict):
+        try:
+            if not Admin_collection.find_one({"email": payload.get("email")}):
+                return JSONResponse(status_code=403, content={"error": "Admin access required"})
+
+            if str(payload.get("user_id")) == str(user_id) and is_disabled:
+                return JSONResponse(status_code=400, content={"error": "You cannot disable your own account"})
+
+            target = user_collection.find_one({"_id": user_id})
+            if not target:
+                return JSONResponse(status_code=404, content={"error": "User not found"})
+
+            user_collection.update_one({"_id": user_id}, {"$set": {"isDisabled": bool(is_disabled)}})
+            state_label = "disabled" if is_disabled else "enabled"
+            return JSONResponse(status_code=200, content={"message": f"User {state_label} successfully"})
+        except Exception as e:
+            return JSONResponse(status_code=500, content={"error": str(e)})
+
+    @staticmethod
+    def admin_update_user_role(user_id: str, is_admin: bool, payload: dict):
+        try:
+            if not Admin_collection.find_one({"email": payload.get("email")}):
+                return JSONResponse(status_code=403, content={"error": "Admin access required"})
+
+            if str(payload.get("user_id")) == str(user_id) and not is_admin:
+                return JSONResponse(status_code=400, content={"error": "You cannot remove your own Admin access"})
+
+            target = user_collection.find_one({"_id": user_id})
+            if not target:
+                return JSONResponse(status_code=404, content={"error": "User not found"})
+
+            user_collection.update_one({"_id": user_id}, {"$set": {"isAdmin": bool(is_admin)}})
+            target_email = target.get("email")
+            if target_email:
+                if is_admin:
+                    if not Admin_collection.find_one({"email": target_email}):
+                        Admin_collection.insert_one({"email": target_email})
+                else:
+                    Admin_collection.delete_one({"email": target_email})
+
+            role_label = "promoted to Admin" if is_admin else "changed to Employee"
+            return JSONResponse(status_code=200, content={"message": f"User {role_label} successfully"})
+        except Exception as e:
+            return JSONResponse(status_code=500, content={"error": str(e)})
+
+    @staticmethod
     def reset_password(payload: ResetPasswordRequest):
         try:
             if payload.password != payload.newPassword:
@@ -244,18 +302,64 @@ class UserService:
             if not user_id or not email:
                 return JSONResponse(status_code=400, content={"error": "Invalid token payload"})
 
-            userExist = user_collection.find_one({"_id": ObjectId(user_id), "email": email})
+            userExist = user_collection.find_one({"_id": user_id, "email": email})
             if userExist is None:
                 return JSONResponse(status_code=404, content={"error": "User not found"})
 
             user_collection.update_one(
-                {"_id": ObjectId(user_id)},
+                {"_id": user_id},
                 {"$set": {"password": UserService.hash_password(payload.newPassword)}},
             )
             return JSONResponse(
                 status_code=200,
                 content={"message": "Password reset successfully"},
             )
+        except Exception as e:
+            return JSONResponse(status_code=500, content={"error": str(e)})
+
+    @staticmethod
+    def admin_update_user_status(user_id: str, is_disabled: bool, payload: dict):
+        try:
+            if not Admin_collection.find_one({"email": payload.get("email")}):
+                return JSONResponse(status_code=403, content={"error": "Admin access required"})
+
+            if str(payload.get("user_id")) == str(user_id) and is_disabled:
+                return JSONResponse(status_code=400, content={"error": "You cannot disable your own account"})
+
+            target = user_collection.find_one({"_id": user_id})
+            if not target:
+                return JSONResponse(status_code=404, content={"error": "User not found"})
+
+            user_collection.update_one({"_id": user_id}, {"$set": {"isDisabled": bool(is_disabled)}})
+            state_label = "disabled" if is_disabled else "enabled"
+            return JSONResponse(status_code=200, content={"message": f"User {state_label} successfully"})
+        except Exception as e:
+            return JSONResponse(status_code=500, content={"error": str(e)})
+
+    @staticmethod
+    def admin_update_user_role(user_id: str, is_admin: bool, payload: dict):
+        try:
+            if not Admin_collection.find_one({"email": payload.get("email")}):
+                return JSONResponse(status_code=403, content={"error": "Admin access required"})
+
+            if str(payload.get("user_id")) == str(user_id) and not is_admin:
+                return JSONResponse(status_code=400, content={"error": "You cannot remove your own Admin access"})
+
+            target = user_collection.find_one({"_id": user_id})
+            if not target:
+                return JSONResponse(status_code=404, content={"error": "User not found"})
+
+            user_collection.update_one({"_id": user_id}, {"$set": {"isAdmin": bool(is_admin)}})
+            target_email = target.get("email")
+            if target_email:
+                if is_admin:
+                    if not Admin_collection.find_one({"email": target_email}):
+                        Admin_collection.insert_one({"email": target_email})
+                else:
+                    Admin_collection.delete_one({"email": target_email})
+
+            role_label = "promoted to Admin" if is_admin else "changed to Employee"
+            return JSONResponse(status_code=200, content={"message": f"User {role_label} successfully"})
         except Exception as e:
             return JSONResponse(status_code=500, content={"error": str(e)})
     # @staticmethod

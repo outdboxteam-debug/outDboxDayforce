@@ -58,3 +58,27 @@ export  const exportToExcel = (data,sheetName) => {
 
     saveAs(dataBlob, `${sheetName}.xlsx`);
   };
+
+export const updateAttendanceAdmin = async (attendanceId, payload) => {
+    const token = sessionStorage.getItem('token');
+    const res = await axios.patch(`${ATTENDANCE_API_URL}${attendanceId}`, payload, {
+        headers: { Authorization: token }
+    });
+    return res.data;
+};
+
+export const deleteAttendanceAdmin = async (attendanceId) => {
+    const token = sessionStorage.getItem('token');
+    const res = await axios.delete(`${ATTENDANCE_API_URL}${attendanceId}`, {
+        headers: { Authorization: token }
+    });
+    return res.data;
+};
+
+export const bulkDeleteAttendanceAdmin = async (ids) => {
+    const token = sessionStorage.getItem('token');
+    const res = await axios.post(`${ATTENDANCE_API_URL}bulk-delete`, { ids }, {
+        headers: { Authorization: token }
+    });
+    return res.data;
+};

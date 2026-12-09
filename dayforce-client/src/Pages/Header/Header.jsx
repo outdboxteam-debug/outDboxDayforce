@@ -4,8 +4,6 @@ import { Logout } from '../../Api/User'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import NotificationDropdown from '../../Components/Navbar/NotificationDropdown'
-import ThemeToggle from '../../Components/Common/ThemeToggle'
-import TimeZoneToggle from '../../Components/Navbar/TimeZoneToggle'
 
 const Header = ({ onMenuClick }) => {
   const [user, setUser] = useState()
@@ -39,8 +37,6 @@ const Header = ({ onMenuClick }) => {
       </div>
 
       <div id="header-right" className="flex items-center gap-4">
-        <TimeZoneToggle />
-        <ThemeToggle />
         <NotificationDropdown />
         <div className="h-8 w-px bg-gray-200 dark:bg-slate-800"></div>
 
@@ -65,13 +61,7 @@ const Header = ({ onMenuClick }) => {
           {showDropdown && (
             <div className="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-gray-100 dark:border-slate-800 py-1 z-50 text-gray-800 dark:text-white">
               <button onClick={handleMenuNavigate} className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 nav-hover-effect">
-                Profile
-              </button>
-              <button onClick={handleMenuNavigate} className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 nav-hover-effect">
-                My Account
-              </button>
-              <button onClick={handleMenuNavigate} className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 nav-hover-effect">
-                Settings
+                My Profile &amp; Settings
               </button>
               <div className="h-px bg-gray-100 dark:bg-slate-850 my-1"></div>
               <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 nav-hover-effect">

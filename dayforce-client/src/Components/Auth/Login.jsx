@@ -65,90 +65,76 @@ const Login = () => {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-50 font-[Inter] overflow-x-hidden">
+    <div className="flex min-h-screen w-full bg-[#04383f] text-white font-[Inter] overflow-x-hidden">
       {/* Hero Section */}
-      <div id="hero-section" className="hidden lg:flex w-[50%] bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 relative overflow-hidden items-center justify-center p-8">
-
-        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-white rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-blue-300 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-indigo-300 rounded-full blur-3xl"></div>
+      <div id="hero-section" className="hidden lg:flex w-[50%] bg-gradient-to-br from-[#02242a] via-[#032d33] to-[#04383f] border-r border-[#2b5b60] relative overflow-hidden items-center justify-center p-12">
+        <div className="absolute top-0 left-0 w-full h-full opacity-15 pointer-events-none">
+          <div className="absolute top-20 left-20 w-72 h-72 bg-[#34757c] rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 right-20 w-96 h-96 bg-[#c7b632]/30 rounded-full blur-3xl"></div>
         </div>
 
-        <div className="relative z-10 max-w-2xl">
-
-          <div className="mb-12">
-            <div className="flex items-center gap-3 mb-8">
-              <img src={rectangleLogo} alt="OutDBox" className="h-20 w-44 object-contain rounded-lg" />
-            </div>
+        <div className="relative z-10 max-w-xl">
+          <div className="mb-10">
+            <img src={rectangleLogo} alt="OutDBox" className="h-24 w-56 object-contain" />
           </div>
 
-          <div className="space-y-6 mb-12">
+          <div className="space-y-5 mb-12">
             <h1 className="text-5xl font-bold text-white leading-tight">
               Manage your Tasks<br />Seamlessly
             </h1>
-            <p className="text-xl text-blue-100 leading-relaxed">
-              Stay organized, boost productivity and manage your work efficiently with our comprehensive task and HR management system
+            <p className="text-lg text-[#adc2c4] leading-relaxed">
+              Stay organized, boost productivity and manage your work efficiently with our comprehensive task and HR management system.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-6 mb-12">
-            <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
-              <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-4">
-                <FaChartLine className="text-white text-xl" />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-[#0b454b] rounded-xl p-4 border border-[#2b5b60]">
+              <div className="w-11 h-11 bg-[#032d33] rounded-lg flex items-center justify-center mb-3 border border-[#2b5b60]">
+                <FaChartLine className="text-[#e8dc79] text-lg" />
               </div>
-              <h3 className="text-white font-semibold text-sm  mb-2">Track Progress</h3>
-              <p className="text-blue-100 text-sm">Monitor task completion and team performance in real-time</p>
+              <h3 className="text-white font-semibold text-sm mb-1">Track Progress</h3>
+              <p className="text-[#adc2c4] text-xs leading-relaxed">Monitor task completion and team performance in real-time</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
-              <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-4">
-                <FaUsers className="text-white text-xl" />
+            <div className="bg-[#0b454b] rounded-xl p-4 border border-[#2b5b60]">
+              <div className="w-11 h-11 bg-[#032d33] rounded-lg flex items-center justify-center mb-3 border border-[#2b5b60]">
+                <FaUsers className="text-[#e8dc79] text-lg" />
               </div>
-              <h3 className="text-white font-semibold text-sm  mb-2">Team Collaboration</h3>
-              <p className="text-blue-100 text-sm">Work together seamlessly across departments</p>
+              <h3 className="text-white font-semibold text-sm mb-1">Team Collaboration</h3>
+              <p className="text-[#adc2c4] text-xs leading-relaxed">Work together seamlessly across departments</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20">
-              <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-4">
-                <FaClock className="text-white text-xl" />
+            <div className="bg-[#0b454b] rounded-xl p-4 border border-[#2b5b60]">
+              <div className="w-11 h-11 bg-[#032d33] rounded-lg flex items-center justify-center mb-3 border border-[#2b5b60]">
+                <FaClock className="text-[#e8dc79] text-lg" />
               </div>
-              <h3 className="text-white font-semibold text-sm  mb-2">Time Management</h3>
-              <p className="text-blue-100 text-sm">Optimize your workflow and meet deadlines</p>
+              <h3 className="text-white font-semibold text-sm mb-1">Time Management</h3>
+              <p className="text-[#adc2c4] text-xs leading-relaxed">Optimize your workflow and meet deadlines</p>
             </div>
           </div>
-
-          <div className="h-[400px] overflow-hidden rounded-2xl shadow-2xl border-4 border-white/20">
-            <img className="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/1cb7d829b2-0b23552657aa71b13dca.png" alt="Dashboard Preview" />
-          </div>
-
         </div>
       </div>
 
       {/* Login Form Section */}
-      <div id="login-form-section" className="w-full lg:w-[50%] bg-white flex items-baseline justify-center p-8 lg:p-16 relative">
+      <div id="login-form-section" className="w-full lg:w-[50%] bg-[#04383f] flex items-center justify-center p-6 sm:p-10 lg:p-16 relative">
+        <div className="w-full max-w-md bg-[#0b454b] border border-[#2b5b60] rounded-2xl p-8 shadow-2xl">
+          <img src={rectangleLogo} alt="OutDBox" className="h-20 w-48 object-contain mx-auto mb-6 lg:hidden" />
 
-        {/* Error Toast (Implemented via react-hot-toast, but keeping HTML structure if customized inline toast desired) */}
-
-        <div className=" max-w-md">
-          <img src={logo} alt="OutDBox" className="h-20 w-20 object-contain mx-auto mb-6 lg:hidden" />
-
-          <div className="mb-10">
-            <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
+          <div className="mb-8">
+            <div className="inline-flex items-center gap-2 bg-[#032d33] border border-[#2b5b60] text-[#e8dc79] px-3.5 py-1.5 rounded-full text-xs font-semibold mb-4">
               <FaShieldAlt />
               <span>Secure Login</span>
             </div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-3">Welcome Back</h2>
-            <p className="text-gray-600 text-lg">Please enter your credentials to access your account</p>
+            <h2 className="text-3xl font-bold text-white mb-2">Welcome Back</h2>
+            <p className="text-[#adc2c4] text-sm">Please enter your credentials to access your account</p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-6">
-
+          <form onSubmit={handleLogin} className="space-y-5">
             <div className="space-y-2">
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700">
+              <label htmlFor="email" className="block text-sm font-semibold text-[#d7e5e5]">
                 Email Address
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FaEnvelope className="text-gray-400" />
+                  <FaEnvelope className="text-[#91acae]" />
                 </div>
                 <input
                   type="email"
@@ -156,7 +142,7 @@ const Login = () => {
                   name="email"
                   value={loginData.email}
                   onChange={handleChange}
-                  className="w-full pl-11 pr-4 py-3.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 placeholder-gray-400"
+                  className="w-full pl-11 pr-4 py-3 bg-[#032d33] border border-[#2b5b60] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c7b632] focus:border-transparent transition-all text-white placeholder-[#91acae]"
                   placeholder="Enter your email address"
                   required
                 />
@@ -164,12 +150,12 @@ const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-700">
+              <label htmlFor="password" className="block text-sm font-semibold text-[#d7e5e5]">
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FaLock className="text-gray-400" />
+                  <FaLock className="text-[#91acae]" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -177,11 +163,11 @@ const Login = () => {
                   name="password"
                   value={loginData.password}
                   onChange={handleChange}
-                  className="w-full pl-11 pr-12 py-3.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 placeholder-gray-400"
+                  className="w-full pl-11 pr-12 py-3 bg-[#032d33] border border-[#2b5b60] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c7b632] focus:border-transparent transition-all text-white placeholder-[#91acae]"
                   placeholder="Enter your password"
                   required
                 />
-                <button type="button" className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600" onClick={() => setShowPassword(!showPassword)}>
+                <button type="button" className="absolute inset-y-0 right-0 pr-4 flex items-center text-[#91acae] hover:text-white" onClick={() => setShowPassword(!showPassword)}>
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
@@ -193,13 +179,13 @@ const Login = () => {
                   type="checkbox"
                   id="remember"
                   name="remember"
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
+                  className="w-4 h-4 accent-[#c7b632] border-[#2b5b60] rounded cursor-pointer"
                 />
-                <label htmlFor="remember" className="ml-2 text-sm text-gray-700 cursor-pointer select-none">
+                <label htmlFor="remember" className="ml-2 text-xs text-[#d7e5e5] cursor-pointer select-none">
                   Remember me for 30 days
                 </label>
               </div>
-              <button type="button" onClick={() => setForgotPassword(true)} className="text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+              <button type="button" onClick={() => setForgotPassword(true)} className="text-xs font-semibold text-[#e8dc79] hover:underline transition-colors">
                 Forgot password?
               </button>
             </div>
@@ -207,33 +193,29 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-3.5 px-4 rounded-xl font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full bg-[#34757c] hover:bg-[#2a6268] text-white py-3.5 px-4 rounded-xl font-semibold border border-[#428b93] transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading ? "Signing In..." : "Sign In"}
             </button>
 
-            <div className="text-center mt-6">
-              <p className="text-gray-600">
-                Don't have an account?
-                <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-700 transition-colors ml-1">
+            <div className="text-center pt-2">
+              <p className="text-sm text-[#adc2c4]">
+                Don&apos;t have an account?
+                <Link to="/register" className="font-semibold text-[#e8dc79] hover:underline transition-colors ml-1">
                   Register now
                 </Link>
               </p>
             </div>
           </form>
-
-
-
-
         </div>
 
-        <div className="absolute bottom-8 left-0 right-0 px-16 hidden lg:block">
-          <div className="flex items-center justify-between text-xs text-gray-500">
+        <div className="absolute bottom-6 left-0 right-0 px-12 hidden lg:block">
+          <div className="flex items-center justify-between text-xs text-[#adc2c4]">
             <span>© 2026 OutDBox. All rights reserved.</span>
             <div className="flex items-center gap-4">
               <span>Version 2.4.1</span>
               <span className="flex items-center gap-1">
-                <FaCircle className="text-green-500 text-[6px]" />
+                <FaCircle className="text-green-400 text-[6px]" />
                 All systems operational
               </span>
             </div>

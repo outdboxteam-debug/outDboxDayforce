@@ -3,7 +3,6 @@ from models.leave_models import LeaveRequestModel
 from fastapi.responses import JSONResponse
 from fastapi import BackgroundTasks
 from datetime import datetime, timezone
-from bson import ObjectId
 from utils.email_utils import send_leave_email_background, send_leave_status_email_background
 
 class LeaveService:
@@ -279,13 +278,13 @@ class LeaveService:
     def update_leave_status(leave_id: str, status: str, background_tasks: BackgroundTasks = None, approver: str = "an Admin"):
         try:
             result = Leave_collection.update_one(
-                {"_id": ObjectId(leave_id)},
+                {"_id": leave_id},
                 {"$set": {"status": status, "updatedAt": datetime.now(timezone.utc).isoformat()}}
             )
             
             if result.modified_count == 1:
                 if background_tasks:
-                    leave_record = Leave_collection.find_one({"_id": ObjectId(leave_id)})
+                    leave_record = Leave_collection.find_one({"_id": leave_id})
                     if leave_record:
                         background_tasks.add_task(send_leave_status_email_background, leave_record, status, approver)
                 return JSONResponse(status_code=200, content={"message": f"Leave request {leave_id} updated to {status}"})

@@ -14,7 +14,7 @@ import { toast } from 'react-hot-toast';
 import { MonthDate, ConvertDateToIST } from '../../Api/api';
 import { GetAllUsers } from '../../Api/User';
 import { RetangleSketon } from '../../Pages/LoadingPage/Skeleton/RetangleSketon';
-import { Editor } from 'primereact/editor';
+import RichTextEditor from '../Common/RichTextEditor';
 
 const ViewTask = ({ showTaskData, taskId, setTaskId, toggleSidebar }) => {
   const Navigate = useNavigate();
@@ -1222,7 +1222,7 @@ const ViewTask = ({ showTaskData, taskId, setTaskId, toggleSidebar }) => {
                           
                           {editingCommentIndex === originalIndex ? (
                             <div className="mt-2 relative min-w-0 max-w-full overflow-hidden">
-                              <Editor
+                              <RichTextEditor
                                 value={editCommentText}
                                 onTextChange={(e) => setEditCommentText(e.htmlValue || "")}
                                 style={{ height: '100px' }}
@@ -1262,7 +1262,7 @@ const ViewTask = ({ showTaskData, taskId, setTaskId, toggleSidebar }) => {
                       {user?.userName?.charAt(0).toUpperCase() || "U"}
                     </div>
                      <div className="flex-1 relative min-w-0 max-w-full overflow-hidden">
-                      <Editor
+                      <RichTextEditor
                         value={newComment}
                         onTextChange={handleTextChange}
                         style={{ height: '120px' }}
@@ -1648,7 +1648,7 @@ const ViewTask = ({ showTaskData, taskId, setTaskId, toggleSidebar }) => {
               <div className="border-t border-gray-200 dark:border-slate-800 pt-6 min-w-0">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Work Description</label>
                 <div className="relative pb-10 min-w-0 max-w-full overflow-hidden">
-                  <Editor
+                  <RichTextEditor
                     value={submissionDescription}
                     onTextChange={handleSubmissionDescriptionChange}
                     style={{ height: '140px' }}

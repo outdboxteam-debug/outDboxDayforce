@@ -65,7 +65,7 @@ def delete_task (task_id,  authorization: Optional[str] = Header(None)):
     
     payload= TokenService.is_authenticated(authorization)
     if(payload):
-        return taskService.delete_task(task_id)
+        return taskService.delete_task(task_id, payload)
     
 @router.patch('/{task_id}/submission')
 def update_user_submittion (task_id, SubmittedDetails:SubmittedDetails,  authorization: Optional[str] = Header(None)):

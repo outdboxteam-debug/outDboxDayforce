@@ -10,9 +10,10 @@ import {
 } from "react-icons/fa";
 import { AddTask, updateTask } from "../../../Api/Task";
 import { GetAllUsers } from "../../../Api/User";
+import { getProjects, createProject, getTeams, createTeam } from "../../../Api/Organization";
 import Loader from "../../../Loader";
 import { toast } from 'react-hot-toast';
-import { Editor } from 'primereact/editor';
+import RichTextEditor from '../../Common/RichTextEditor';
 import 'quill/dist/quill.snow.css';
 import List from "./List";
 
@@ -21,13 +22,20 @@ const CreateTask = ({ taskParams }) => {
   const { EditTask, edit, navigateBack, showTaskData } = state || {};
   const Navigate = useNavigate();
   const userData = JSON.parse(window.localStorage.getItem("userData"));
-  const projects = [
+  const defaultProjects = [
     "Sales team",
     "Digital marketing team",
     "Designing and Graphics Editing",
     "Development Team",
     "vconnect globe project"
-  ]
+  ];
+  const defaultTeams = [
+    "Graphic designer Team",
+    "Software developer Team",
+    "Sales marketing Team"
+  ];
+  const [projects, setProjects] = useState(defaultProjects);
+  const [teams, setTeams] = useState(defaultTeams);
   // State Management
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -101,6 +109,19 @@ const CreateTask = ({ taskParams }) => {
       setUsers(res?.users || []);
     };
     GetAllUserInfo();
+
+    const loadOrgOptions = async () => {
+      try {
+        const [projList, teamList] = await Promise.all([getProjects(), getTeams()]);
+        const projNames = projList.map((p) => p.name).filter(Boolean);
+        const teamNames = teamList.map((t) => t.name).filter(Boolean);
+        setProjects(Array.from(new Set([...defaultProjects, ...projNames])));
+        setTeams(Array.from(new Set([...defaultTeams, ...teamNames])));
+      } catch (err) {
+        console.warn("Could not load projects/teams:", err);
+      }
+    };
+    loadOrgOptions();
 
     // Redirect logic
     if (edit && taskParams === 'edit') {
@@ -343,9 +364,31 @@ const CreateTask = ({ taskParams }) => {
                 {/* Project & Team */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Project <span className="text-red-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-sm font-semibold text-gray-700">
+                        Project <span className="text-red-500">*</span>
+                      </label>
+                      {userData?.isAdmin && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const name = window.prompt("Enter new Project title:");
+                            if (!name || !name.trim()) return;
+                            try {
+                              await createProject(name.trim());
+                              setProjects((prev) => Array.from(new Set([...prev, name.trim()])));
+                              setTaskDetails((prev) => ({ ...prev, project: name.trim() }));
+                              toast.success("Project added");
+                            } catch (err) {
+                              toast.error(err?.response?.data?.error || "Failed to add project");
+                            }
+                          }}
+                          className="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1"
+                        >
+                          <FaPlus className="text-[10px]" /> Add Project
+                        </button>
+                      )}
+                    </div>
                     <div className="relative">
                       <select
                         name="project"
@@ -368,9 +411,31 @@ const CreateTask = ({ taskParams }) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Team <span className="text-red-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-sm font-semibold text-gray-700">
+                        Team <span className="text-red-500">*</span>
+                      </label>
+                      {userData?.isAdmin && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const name = window.prompt("Enter new Team name:");
+                            if (!name || !name.trim()) return;
+                            try {
+                              await createTeam(name.trim());
+                              setTeams((prev) => Array.from(new Set([...prev, name.trim()])));
+                              setTaskDetails((prev) => ({ ...prev, team: name.trim() }));
+                              toast.success("Team added");
+                            } catch (err) {
+                              toast.error(err?.response?.data?.error || "Failed to add team");
+                            }
+                          }}
+                          className="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1"
+                        >
+                          <FaPlus className="text-[10px]" /> Add Team
+                        </button>
+                      )}
+                    </div>
                     <div className="relative">
                       <select
                         name="team"
@@ -379,9 +444,11 @@ const CreateTask = ({ taskParams }) => {
                         className={`w-full px-4 py-3 border ${errors.team ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm appearance-none bg-white`}
                       >
                         <option value="">Select a team...</option>
-                        <option value="Graphic designer Team">Graphic Designer Team</option>
-                        <option value="Software developer Team">Software Developer Team</option>
-                        <option value="Sales marketing Team">Sales Marketing Team</option>
+                        {teams.map((teamName, index) => (
+                          <option key={index} value={teamName}>
+                            {teamName}
+                          </option>
+                        ))}
                       </select>
                       <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                         <FaChevronDown className="text-gray-400 text-xs" />
@@ -604,7 +671,7 @@ const CreateTask = ({ taskParams }) => {
                   Description
                 </label>
                 <div className="relative min-w-0 max-w-full overflow-hidden">
-                  <Editor
+                  <RichTextEditor
                     value={taskDetails.description}
                     onTextChange={handleDescriptionChange}
                     style={{ height: '200px' }}

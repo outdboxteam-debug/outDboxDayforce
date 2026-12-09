@@ -1,6 +1,5 @@
 from database import notification_collection
 from models.notification_models import NotificationModel
-from bson import ObjectId
 from datetime import datetime, timezone
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
@@ -34,7 +33,7 @@ class NotificationService:
     def mark_as_read(notification_id: str):
         try:
             notification_collection.update_one(
-                {"_id": ObjectId(notification_id)},
+                {"_id": notification_id},
                 {"$set": {"isRead": True}}
             )
             return JSONResponse(status_code=200, content={"message": "Marked as read"})

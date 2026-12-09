@@ -150,11 +150,11 @@ body {
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
-  background-color: var(--brand-white);
+  background-color: #011a1e;
+  color: #f1f8f8;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  /* match bg-gray-50 */
 }
 
 /* Custom Scrollbar */
@@ -568,4 +568,150 @@ html.dark [class*="empStatus"] label {
 
 html.dark [class*="checkCommAddress"] p {
   color: #d7e5e5 !important;
+}
+
+/* Rich Text Editor (Quill / PrimeReact) Dark Teal Contrast */
+html.dark .p-editor-container .p-editor-toolbar,
+html.dark .ql-toolbar.ql-snow {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+  color: #e2f1f1 !important;
+}
+
+html.dark .p-editor-container .p-editor-content,
+html.dark .ql-container.ql-snow {
+  background-color: #02242a !important;
+  border-color: #2b5b60 !important;
+  color: #f1f8f8 !important;
+}
+
+html.dark .ql-snow .ql-stroke {
+  stroke: #d7e5e5 !important;
+}
+
+html.dark .ql-snow .ql-fill,
+html.dark .ql-snow .ql-stroke.ql-fill {
+  fill: #d7e5e5 !important;
+}
+
+html.dark .ql-snow .ql-picker,
+html.dark .ql-snow .ql-picker-label {
+  color: #e2f1f1 !important;
+}
+
+html.dark .ql-snow .ql-picker-options {
+  background-color: #032d33 !important;
+  border-color: #2b5b60 !important;
+  color: #f1f8f8 !important;
+}
+
+html.dark .ql-snow button:hover .ql-stroke,
+html.dark .ql-snow button.ql-active .ql-stroke {
+  stroke: #ffffff !important;
+}
+
+html.dark .ql-snow button:hover .ql-fill,
+html.dark .ql-snow button.ql-active .ql-fill {
+  fill: #ffffff !important;
+}
+
+html.dark .ql-editor {
+  color: #f1f8f8 !important;
+}
+
+/* Consistent Leave-Style Dark Teal Surfaces & Text Contrast Across All Pages */
+html.dark .bg-gray-100,
+html.dark .bg-gray-200,
+html.dark .dark\:bg-slate-900,
+html.dark .dark\:bg-slate-800,
+html.dark .dark\:bg-slate-850 {
+  background-color: #0b454b !important;
+  color: #f1f8f8 !important;
+}
+
+html.dark .dark\:bg-slate-950,
+html.dark .bg-slate-950,
+html.dark .bg-slate-900,
+html.dark .bg-slate-800,
+html.dark .bg-black {
+  background-color: #032d33 !important;
+  color: #f1f8f8 !important;
+}
+
+/* Override dark gradient section strips (like My Tasks / Attendance stats wrappers) to match Leave Management */
+html.dark .bg-gradient-to-br,
+html.dark .bg-gradient-to-r,
+html.dark [class*="from-slate-9"],
+html.dark [class*="to-slate-950"],
+html.dark [class*="from-blue-50"] {
+  background-image: none !important;
+  background-color: #04383f !important;
+}
+
+html.dark .text-gray-800,
+html.dark .text-black,
+html.dark .text-slate-800 {
+  color: #f1f8f8 !important;
+}
+
+html.dark .rich-text-content,
+html.dark .rich-text-content p,
+html.dark .rich-text-content span,
+html.dark .rich-text-content li {
+  color: #e2f1f1 !important;
+}
+
+html.dark .rich-text-content a {
+  color: #e8dc79 !important;
+}
+
+html.dark .ql-editor.ql-blank::before {
+  color: #99c1c3 !important;
+  font-style: italic;
+}
+
+/* Seamless Leave-Management Page Canvas (#04383f) Across All Dashboard Sections */
+html.dark #page-header,
+html.dark #summary-cards-section,
+html.dark #projects-stats-section,
+html.dark #task-stats-section,
+html.dark #profile-summary-section,
+html.dark #check-in-out-section,
+html.dark #analytics-section,
+html.dark #attendance-table-section,
+html.dark #settings-tabs-section,
+html.dark #form-section {
+  background-color: #04383f !important;
+  background-image: none !important;
+  border-bottom-color: transparent !important;
+}
+
+/* PrimeReact Skeleton & DataTable Dark Teal Overrides */
+html.dark .p-skeleton {
+  background-color: #0e4f56 !important;
+}
+
+html.dark .p-skeleton::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)) !important;
+}
+
+html.dark .p-datatable,
+html.dark .p-datatable .p-datatable-wrapper,
+html.dark .p-datatable .p-datatable-tbody > tr {
+  background-color: #0b454b !important;
+  color: #f1f8f8 !important;
+}
+
+html.dark .p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd {
+  background-color: #08393e !important;
+}
+
+html.dark .p-datatable .p-datatable-thead > tr > th {
+  background-color: #032d33 !important;
+  color: #adc2c4 !important;
+  border-color: #2b5b60 !important;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr > td {
+  border-color: #2b5b60 !important;
 }

@@ -31,11 +31,9 @@ const SidebarNav = ({ activeItem, setActiveItem, isOpen, toggleSidebar }) => {
         id="sidebar"
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-950 h-screen flex flex-col border-r border-gray-200 dark:border-slate-800 flex-shrink-0 transition-transform duration-300 ease-in-out md:relative md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div id="sidebar-header" className="p-6 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div>
-              <img src={logo} alt="OutDBox" className="h-14 w-32 object-contain" />
-            </div>
+        <div id="sidebar-header" className="px-4 py-3 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between overflow-hidden">
+          <div className="flex items-center justify-center w-full overflow-hidden">
+            <img src={logo} alt="OutDBox" className="h-24 w-full object-contain scale-150" />
           </div>
           {/* Mobile Close Button */}
           <button onClick={toggleSidebar} className="md:hidden text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">

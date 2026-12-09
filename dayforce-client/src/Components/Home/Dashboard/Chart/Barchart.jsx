@@ -4,24 +4,31 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 const Barchart = ({ Data }) => {
   const barData = [
-    { name: "Total", count: Data?.Total_task, color: '#4169E1' },
-    { name: "Over Due ", count: Data?.Over_Due, color: '#FF0000' },
-    { name: "Completed", count: Data?.Completed, color: '#32CD32' },
-    { name: "In Progress", count: Data?.In_Progress, color: '#FFD700' },
-    { name: "Closed", count: Data?.Closed, color: '#6366f1' },
+    { name: "Total", count: Data?.Total_task || 0, color: '#38bdf8' },
+    { name: "Over Due", count: Data?.Over_Due || 0, color: '#ef4444' },
+    { name: "Completed", count: Data?.Completed || 0, color: '#22c55e' },
+    { name: "In Progress", count: Data?.In_Progress || 0, color: '#eab308' },
+    { name: "Closed", count: Data?.Closed || 0, color: '#818cf8' },
   ];
   return (
     <div className={styles.chartBox}>
-      <h4>Tasks Status</h4>
+      <h4 className="text-[#f1f8f8]">Tasks Status</h4>
       <div style={{ width: '100%', height: 270 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={barData}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="name" />
-            <YAxis />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#2b5b60" />
+            <XAxis dataKey="name" stroke="#adc2c4" tick={{ fill: '#adc2c4', fontSize: 12 }} />
+            <YAxis stroke="#adc2c4" tick={{ fill: '#adc2c4', fontSize: 12 }} allowDecimals={false} />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-              cursor={{ fill: '#F3F4F6' }}
+              contentStyle={{
+                backgroundColor: '#032d33',
+                borderRadius: '8px',
+                border: '1px solid #2b5b60',
+                color: '#f1f8f8',
+              }}
+              itemStyle={{ color: '#f1f8f8' }}
+              labelStyle={{ color: '#e8dc79', fontWeight: 600 }}
+              cursor={{ fill: 'rgba(255, 255, 255, 0.08)' }}
             />
             <Bar dataKey="count" radius={[4, 4, 0, 0]} barSize={40}>
               {barData.map((entry, index) => (

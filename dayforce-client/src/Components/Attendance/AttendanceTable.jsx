@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import {
     FaMagnifyingGlass, FaCalendar, FaFilter, FaBuilding, FaArrowsRotate, FaDownload, FaSort,
     FaChevronLeft, FaChevronRight, FaChevronDown, FaEye, FaPen, FaEllipsisVertical,
-    FaClock, FaUsers
+    FaClock, FaUsers, FaTrash
 } from 'react-icons/fa6'
 import { FaCircleCheck } from 'react-icons/fa6' // Ensure explicit import if needed
 import TableSkeleton from '../../Pages/LoadingPage/Skeleton/TableSkeleton'
@@ -11,6 +11,8 @@ import { calculateTimeDifference } from '../../Api/api'
 import { Tooltip as ReactTooltip } from 'react-tooltip'
 import DateRangeFilter from '../Common/DateRangeFilter'
 import { useTimeZone } from '../../Contexts/TimeZoneContext'
+import { updateAttendanceAdmin, deleteAttendanceAdmin, bulkDeleteAttendanceAdmin } from '../../Api/Attendance'
+import { toast } from 'react-hot-toast'
 
 const AttendanceTable = ({
     attendanceData,
@@ -26,6 +28,75 @@ const AttendanceTable = ({
     const { timeZoneAbbr, formatAttendanceTime, formatRecordDate } = useTimeZone()
     const totalPages = Math.ceil((attendanceData?.total_attendance || 0) / 10) || 1
     const totalRecords = attendanceData?.total_attendance || 0
+    const userData = JSON.parse(window.localStorage.getItem('userData') || '{}')
+    const isAdmin = Boolean(userData?.isAdmin)
+
+    const [selectedIds, setSelectedIds] = useState([])
+    const [editingRecord, setEditingRecord] = useState(null)
+    const [editForm, setEditForm] = useState({ Date: '', status: 'Present' })
+
+    const visibleRows = attendanceData?.attendance || []
+    const visibleIds = visibleRows.map((r) => r.id).filter(Boolean)
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))
+
+    const toggleSelectAll = () => {
+        if (allSelected) {
+            setSelectedIds((prev) => prev.filter((id) => !visibleIds.includes(id)))
+        } else {
+            setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleIds])))
+        }
+    }
+
+    const toggleSelectRow = (id) => {
+        if (!id) return
+        setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+    }
+
+    const handleDeleteOne = async (id) => {
+        if (!id || !window.confirm('Delete this attendance record?')) return
+        try {
+            await deleteAttendanceAdmin(id)
+            toast.success('Attendance deleted')
+            setSelectedIds((prev) => prev.filter((x) => x !== id))
+            handleRefresh()
+        } catch (err) {
+            toast.error(err?.response?.data?.error || 'Failed to delete attendance')
+        }
+    }
+
+    const handleBulkDelete = async () => {
+        if (selectedIds.length === 0) return
+        if (!window.confirm(`Delete ${selectedIds.length} selected attendance record(s)?`)) return
+        try {
+            await bulkDeleteAttendanceAdmin(selectedIds)
+            toast.success(`Deleted ${selectedIds.length} record(s)`)
+            setSelectedIds([])
+            handleRefresh()
+        } catch (err) {
+            toast.error(err?.response?.data?.error || 'Failed to delete selected records')
+        }
+    }
+
+    const openEditModal = (record) => {
+        setEditingRecord(record)
+        setEditForm({
+            Date: record.Date || '',
+            status: record.status || (record.checkIN ? 'Present' : 'Absent'),
+        })
+    }
+
+    const handleSaveEdit = async (e) => {
+        e.preventDefault()
+        if (!editingRecord?.id) return
+        try {
+            await updateAttendanceAdmin(editingRecord.id, editForm)
+            toast.success('Attendance updated')
+            setEditingRecord(null)
+            handleRefresh()
+        } catch (err) {
+            toast.error(err?.response?.data?.error || 'Failed to update attendance')
+        }
+    }
 
     // Handlers
     const handleNext = () => {
@@ -92,6 +163,14 @@ const AttendanceTable = ({
                     </div>
 
                     <div className="flex items-center gap-3">
+                        {isAdmin && selectedIds.length > 0 && (
+                            <button
+                                onClick={handleBulkDelete}
+                                className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-all">
+                                <FaTrash />
+                                <span>Delete Selected ({selectedIds.length})</span>
+                            </button>
+                        )}
                         <button
                             onClick={handleRefresh}
                             className="flex items-center gap-2 px-4 py-2.5 border border-gray-300 dark:border-slate-700 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 transition-all">
@@ -128,23 +207,41 @@ const AttendanceTable = ({
                         <table className="w-full text-left border-collapse whitespace-nowrap">
                         <thead className="sticky top-0 z-10 bg-gray-50 dark:bg-slate-800 border-b border-gray-200 dark:border-slate-800 shadow-sm">
                             <tr>
-                                <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                                    <input type="checkbox" className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500" />
-                                </th>
+                                {isAdmin && (
+                                    <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                                        <input
+                                            type="checkbox"
+                                            checked={allSelected}
+                                            onChange={toggleSelectAll}
+                                            title="Select All"
+                                            className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                                        />
+                                    </th>
+                                )}
                                 <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Employee</th>
                                 <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Date</th>
                                 <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Check In ({timeZoneAbbr})</th>
                                 <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Check Out ({timeZoneAbbr})</th>
                                 <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Total Hours</th>
                                 <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                {isAdmin && (
+                                    <th className="px-6 py-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                )}
                             </tr>
                         </thead>
                         <tbody className="bg-white dark:bg-slate-900 divide-y divide-gray-200 dark:divide-slate-800">
                             {attendanceData.attendance.map((record, idx) => (
-                                <tr key={idx} className="hover:bg-gray-50 dark:hover:bg-slate-800/40 transition-all">
-                                    <td className="px-6 py-4">
-                                        <input type="checkbox" className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500" />
-                                    </td>
+                                <tr key={record.id || idx} className="hover:bg-gray-50 dark:hover:bg-slate-800/40 transition-all">
+                                    {isAdmin && (
+                                        <td className="px-6 py-4">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedIds.includes(record.id)}
+                                                onChange={() => toggleSelectRow(record.id)}
+                                                className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                                            />
+                                        </td>
+                                    )}
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold border-2 border-white dark:border-slate-900 shadow-sm flex-shrink-0">
@@ -191,9 +288,29 @@ const AttendanceTable = ({
                                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${record.checkIN ? 'bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400' : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                                             }`}>
                                             <FaCircleCheck className="text-[10px]" />
-                                            {record.checkIN ? 'Present' : 'Absent'}
+                                            {record.status || (record.checkIN ? 'Present' : 'Absent')}
                                         </span>
                                     </td>
+                                    {isAdmin && (
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => openEditModal(record)}
+                                                    className="p-2 rounded-lg text-blue-400 hover:bg-blue-950/40 transition-all"
+                                                    title="Edit Attendance"
+                                                >
+                                                    <FaPen className="text-xs" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeleteOne(record.id)}
+                                                    className="p-2 rounded-lg text-red-400 hover:bg-red-950/40 transition-all"
+                                                    title="Delete Attendance"
+                                                >
+                                                    <FaTrash className="text-xs" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>
@@ -288,6 +405,45 @@ const AttendanceTable = ({
                     </div>
                 </div>
             </div>
+            {/* Admin Edit Attendance Modal */}
+            {isAdmin && editingRecord && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <form onSubmit={handleSaveEdit} className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl p-6 w-full max-w-md space-y-4">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white">Edit Attendance Record</h3>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Date (YYYY-MM-DD)</label>
+                            <input
+                                type="date"
+                                value={editForm.Date}
+                                onChange={(e) => setEditForm({ ...editForm, Date: e.target.value })}
+                                className="w-full px-3 py-2 border rounded-lg text-sm"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Status</label>
+                            <select
+                                value={editForm.status}
+                                onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                                className="w-full px-3 py-2 border rounded-lg text-sm"
+                            >
+                                <option value="Present">Present</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Late">Late</option>
+                                <option value="Half Day">Half Day</option>
+                            </select>
+                        </div>
+                        <div className="flex justify-end gap-2 pt-2">
+                            <button type="button" onClick={() => setEditingRecord(null)} className="px-4 py-2 border rounded-lg text-sm">
+                                Cancel
+                            </button>
+                            <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold">
+                                Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     )
 }

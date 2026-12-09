@@ -255,3 +255,41 @@ class AttendanceService:
             )
         except Exception as e:
             return JSONResponse(status_code=500, content={"error": str(e)})
+
+    @staticmethod
+    def admin_update_attendance(attendance_id: str, updates: dict, payload: dict):
+        try:
+            is_admin = Admin_collection.find_one({"email": payload.get("email")})
+            if not is_admin:
+                return JSONResponse(status_code=403, content={"error": "Admin access required"})
+
+            if not updates:
+                return JSONResponse(status_code=400, content={"error": "No fields provided to update"})
+
+            existing = Attendance_collection.find_one({"_id": attendance_id})
+            if not existing:
+                return JSONResponse(status_code=404, content={"error": "Attendance record not found"})
+
+            Attendance_collection.update_one({"_id": attendance_id}, {"$set": updates})
+            return JSONResponse(status_code=200, content={"message": "Attendance updated successfully"})
+        except Exception as e:
+            return JSONResponse(status_code=500, content={"error": str(e)})
+
+    @staticmethod
+    def admin_delete_attendance(ids: list, payload: dict):
+        try:
+            is_admin = Admin_collection.find_one({"email": payload.get("email")})
+            if not is_admin:
+                return JSONResponse(status_code=403, content={"error": "Admin access required"})
+
+            clean_ids = [str(i).strip() for i in ids if str(i).strip()]
+            if not clean_ids:
+                return JSONResponse(status_code=400, content={"error": "No attendance IDs provided"})
+
+            result = Attendance_collection.delete_many({"_id": {"$in": clean_ids}})
+            return JSONResponse(
+                status_code=200,
+                content={"message": f"Deleted {result.deleted_count} attendance record(s)", "deleted_count": result.deleted_count},
+            )
+        except Exception as e:
+            return JSONResponse(status_code=500, content={"error": str(e)})

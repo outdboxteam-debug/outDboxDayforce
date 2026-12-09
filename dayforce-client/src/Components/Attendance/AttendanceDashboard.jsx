@@ -8,7 +8,6 @@ import {
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 import { CheckIn, CheckOut, getAttendance, getAttendanceBySearch } from '../../Api/Attendance'
 import { calculateTimeDifference, formatTime } from '../../Api/api'
-import { get_all_holiday } from '../../Api/HolidaysApi'
 import { toast } from 'react-hot-toast'
 import TableSkeleton from '../../Pages/LoadingPage/Skeleton/TableSkeleton'
 import AttendanceTable from './AttendanceTable'
@@ -30,7 +29,6 @@ const AttendanceDashboard = () => {
     const [todayTotalHours, setTodayTotalHours] = useState('0')
     const [weekTotalHours, setWeekTotalHours] = useState('0 hrs, 0 mins')
     const [currentTime, setCurrentTime] = useState(new Date())
-    const [holidays, setHolidays] = useState([])
 
     const userData = JSON.parse(window.localStorage.getItem("userData"))
 
@@ -56,14 +54,6 @@ const AttendanceDashboard = () => {
         setTodayTotalHours(getTodayTotalHours())
         setWeekTotalHours(getThisWeekTotalHours())
     }, [userAttendance])
-
-    useEffect(() => {
-        const fetchHolidays = async () => {
-            const response = await get_all_holiday()
-            setHolidays(response?.data)
-        }
-        fetchHolidays()
-    }, [])
 
     // Logic
     const handleSearch = async () => {
@@ -434,36 +424,6 @@ const AttendanceDashboard = () => {
                 </div> */}
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl p-2 md:p-4 shadow-sm max-h-[400px] overflow-y-auto custom-scrollbar">
-                        <h3 className="text-lg font-bold bg-white dark:bg-slate-900 text-gray-900 dark:text-white mb-4 sticky top-0 pb-2">Holidays ({new Date().getFullYear()})</h3>
-                        <div className="space-y-4">
-                            {holidays && holidays.length > 0 && holidays[0]?.holidays?.length > 0 ? (
-                                holidays[0].holidays.map((holiday, index) => {
-                                    const date = new Date(holiday.date);
-                                    const isPast = date < new Date();
-                                    return (
-                                        <div key={index} className={`flex items-center justify-between p-3 rounded-lg border ${isPast ? 'bg-gray-50 dark:bg-slate-800 border-gray-100 dark:border-slate-800 opacity-60' : 'bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 transition-colors'}`}>
-                                            <div className="flex items-center gap-3">
-                                                <div className={`flex flex-col items-center justify-center w-10 h-10 rounded-lg ${holiday.type === 'Mandatory' ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400' : 'bg-yellow-50 dark:bg-yellow-950/40 text-yellow-600 dark:text-yellow-450'}`}>
-                                                    <span className="text-xs font-bold">{date.getDate()}</span>
-                                                    <span className="text-[10px] uppercase">{date.toLocaleString('default', { month: 'short' })}</span>
-                                                </div>
-                                                <div>
-                                                    <p className={`text-sm font-semibold ${isPast ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white'}`}>{holiday.name}</p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{date.toLocaleDateString([], { weekday: 'long' })}</p>
-                                                </div>
-                                            </div>
-                                            <span className={`text-[10px] px-2 py-1 rounded-full font-medium ${holiday.type === 'Mandatory' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                                                {holiday.type}
-                                            </span>
-                                        </div>
-                                    )
-                                })
-                            ) : (
-                                <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">No holidays found.</p>
-                            )}
-                        </div>
-                    </div>
 
                     {/* <div className="bg-white border border-gray-200 rounded-xl p-4 md:p-6 shadow-sm">
                         <h3 className="text-lg font-bold text-gray-900 mb-4">Top Performers</h3>

@@ -1,18 +1,33 @@
-from fastapi import APIRouter, UploadFile, Header
+from fastapi import APIRouter, Header
+from pydantic import BaseModel
+from typing import List, Optional
 from services.files_services import fileService
 from services.token_service import TokenService
-from typing import Optional
+
 router = APIRouter(prefix="/files", tags=["files"])
 
 
-@router.post("/upload/{fileId}/{taskname}")
-def upload_file(
-    fileId, taskname, files: list[UploadFile], authorization: str = Header(...)
-):
+class LinkUploadRequest(BaseModel):
+    links: List[str]
 
+
+@router.post("/upload/{fileId}/{taskname}")
+def upload_file(fileId: str, taskname: str, authorization: str = Header(...)):
     payload = TokenService.is_authenticated(authorization)
     if payload:
-        return fileService.upload_files(files, fileId, taskname, payload)
+        return fileService.upload_files_disabled()
+
+
+@router.post("/links/{fileId}/{taskname}")
+def save_file_links(
+    fileId: str,
+    taskname: str,
+    body: LinkUploadRequest,
+    authorization: str = Header(...),
+):
+    payload = TokenService.is_authenticated(authorization)
+    if payload:
+        return fileService.save_links(body.links, fileId, taskname, payload)
 
 
 @router.get("/filename/{filename}")
@@ -30,7 +45,12 @@ def get_files_uploaded_by_user(page, authorization: str = Header(...)):
 
 
 @router.get("/search/{page}")
-def get_files_search_by_user(page, input: Optional[str] = None, Date: Optional[str] = None, authorization: str = Header(...)):
+def get_files_search_by_user(
+    page,
+    input: Optional[str] = None,
+    Date: Optional[str] = None,
+    authorization: str = Header(...),
+):
     payload = TokenService.is_authenticated(authorization)
     if payload:
         return fileService.get_files_search_by_user(payload, page, input, Date)
@@ -41,4 +61,3 @@ def get_file_by_id(fileId: str, authorization: str = Header(...)):
     payload = TokenService.is_authenticated(authorization)
     if payload:
         return fileService.get_file_by_id(fileId)
-

@@ -1,42 +1,37 @@
-from fastapi.responses import  JSONResponse,StreamingResponse
+from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
-from database import files_collection ,db,Admin_collection
-from fastapi import UploadFile
-import time
+from database import files_collection, Admin_collection
 from datetime import datetime
-from gridfs import GridFS
-from bson import ObjectId
-
-fs = GridFS(db)
 import pytz
+
 IST = pytz.timezone("Asia/Kolkata")
+
 
 class fileService:
     @staticmethod
-    def upload_files(files: list[UploadFile], fileId, taskname, payload):
-        try:
-            saved_files = []
-            fileNames =[]
-            for file in files:
-                file_content = file.file.read()
-                file_id = fs.put(file_content, filename=file.filename, content_type=file.content_type)
-                filename = f"{file.filename}_{time.time()}"
-                fileNames.append(filename)
-                saved_files.append(str(file_id))  # Store file ID instead of filename
+    def upload_files_disabled():
+        return JSONResponse(
+            status_code=400,
+            content={"error": "Binary file/image upload is disabled. Please provide links/URLs instead."},
+        )
 
-            # Store metadata in the database
+    @staticmethod
+    def save_links(links: list[str], fileId: str, taskname: str, payload: dict):
+        try:
+            clean_links = [link.strip() for link in links if isinstance(link, str) and link.strip()]
+            if not clean_links:
+                return JSONResponse(status_code=400, content={"error": "At least one valid link is required"})
+
             file_data = {
                 "fileId": fileId,
-                "files": saved_files,# Store GridFS file IDs
-                "fileName": fileNames,
+                "files": clean_links,
+                "fileName": clean_links,
                 "taskname": taskname,
                 "uploadedBy": payload["email"],
-                "uploadedAt": datetime.now(IST)
+                "uploadedAt": datetime.now(IST),
             }
             files_collection.insert_one(file_data)
-
-            return JSONResponse(status_code=201, content={"message": "File uploaded successfully"})
-
+            return JSONResponse(status_code=201, content={"message": "Links saved successfully"})
         except Exception as e:
             return JSONResponse(status_code=500, content={"error": str(e)})
 
@@ -47,26 +42,17 @@ class fileService:
             if not file_data:
                 return JSONResponse(status_code=404, content={"message": "File not found"})
 
-            return JSONResponse(content={"files": file_data["files"], "fileData": jsonable_encoder(file_data, custom_encoder={ObjectId: str})})
+            return JSONResponse(content={"files": file_data["files"], "fileData": jsonable_encoder(file_data)})
 
         except Exception as e:
             return JSONResponse(status_code=500, content={"error": str(e)})
 
     @staticmethod
     def get_file(file_id: str):
-        try:
-            if not ObjectId.is_valid(file_id):
-                return JSONResponse(status_code=404, content={"message": "File not found"})
-
-            file_obj = fs.get(ObjectId(file_id))
-            return StreamingResponse(
-                file_obj,
-                media_type=file_obj.content_type,
-                headers={"Content-Disposition": f"attachment; filename={file_obj.filename}"}
-            )
-
-        except Exception as e:
-            return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(
+            status_code=410,
+            content={"message": "Binary file storage is disabled; attachments are stored as external links."},
+        )
 
     @staticmethod
     def get_files_uploaded_by_user(payload, page):

@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext } from 'react';
 import {
   TIMEZONES,
-  detectLocationTimezone,
   resolveIana,
   resolveAbbr,
   formatRecordDate,
@@ -12,31 +11,15 @@ import {
 const TimeZoneContext = createContext(undefined);
 
 /**
- * TimeZoneProvider manages the active global timezone ('IND' or 'USA').
- * Auto-detects user location: if local is USA, defaults to USA, but allows manual toggle to IND.
+ * TimeZoneProvider locks the application to India (IST) timezone.
  */
 export const TimeZoneProvider = ({ children }) => {
-  const [timezone, setTimezoneState] = useState(() => {
-    return detectLocationTimezone();
-  });
-
+  const timezone = 'IND';
   const ianaTimeZone = resolveIana(timezone);
   const timeZoneAbbr = resolveAbbr(timezone);
 
-  const setTimeZone = (newTz) => {
-    const val = (newTz || '').toUpperCase();
-    if (val !== 'IND' && val !== 'USA') {
-      console.error(`Invalid timezone selection: "${newTz}". Use "IND" or "USA".`);
-      return;
-    }
-
-    setTimezoneState(val);
-
-    try {
-      localStorage.setItem('app_timezone', val);
-    } catch (err) {
-      console.warn('Failed to save timezone preference to localStorage:', err);
-    }
+  const setTimeZone = () => {
+    // Locked to IND (IST)
   };
 
   const formatAttendance = (timeValue, baseDate = null, includeAbbr = false) => {

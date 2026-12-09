@@ -3,6 +3,7 @@ import { Toaster, toast } from 'react-hot-toast'
 import LeaveStats from './LeaveStats'
 import LeaveAnalytics from './LeaveAnalytics'
 import LeaveRequestsTable from './LeaveRequestsTable'
+import HolidayCalendarCard from './HolidayCalendarCard'
 import LeaveRequestForm from './LeaveRequestForm'
 import DateRangeFilter from '../Common/DateRangeFilter'
 import { getLeaveStats, getLeaveAnalytics, getLeaveRequests, updateLeaveStatus, submitLeaveRequest } from '../../Api/LeaveApi'
@@ -148,6 +149,7 @@ const LeaveDashboard = () => {
 
             <LeaveStats stats={stats} />
             <LeaveAnalytics analytics={analytics} />
+            <HolidayCalendarCard role={role} />
             <LeaveRequestsTable requests={requests} onUpdateStatus={handleUpdateStatus} role={role} />
         </div>
     )

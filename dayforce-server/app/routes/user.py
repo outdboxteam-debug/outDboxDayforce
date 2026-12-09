@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Header, Body
-from pydantic import EmailStr
+from pydantic import BaseModel, EmailStr
 from models.user_models import UserRegister, UserLogin ,UserUpdate, ResetPasswordRequest
 from services.user_service import UserService
 from services.token_service import TokenService
@@ -53,3 +53,33 @@ def forgot_password(email: EmailStr = Body(..., embed=True)):
 @router.post("/reset-password")
 def reset_password(payload: ResetPasswordRequest):
     return UserService.reset_password(payload)
+
+
+class UserStatusUpdate(BaseModel):
+    isDisabled: bool
+
+
+class UserRoleUpdate(BaseModel):
+    isAdmin: bool
+
+
+@router.patch("/admin/{user_id}/status")
+def admin_update_user_status(
+    user_id: str,
+    body: UserStatusUpdate,
+    authorization: Optional[str] = Header(None),
+):
+    payload = TokenService.is_authenticated(authorization)
+    if payload:
+        return UserService.admin_update_user_status(user_id, body.isDisabled, payload)
+
+
+@router.patch("/admin/{user_id}/role")
+def admin_update_user_role(
+    user_id: str,
+    body: UserRoleUpdate,
+    authorization: Optional[str] = Header(None),
+):
+    payload = TokenService.is_authenticated(authorization)
+    if payload:
+        return UserService.admin_update_user_role(user_id, body.isAdmin, payload)

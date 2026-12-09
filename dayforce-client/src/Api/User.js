@@ -181,3 +181,23 @@ export const Logout = () => {
     window.localStorage.removeItem('distinct_projects')
     window.localStorage.removeItem('ProfileImageId')
 }
+
+export const updateUserStatusAdmin = async (userId, isDisabled) => {
+    const token = sessionStorage.getItem('token') || window.localStorage.getItem('token');
+    const res = await axios.patch(
+        `${AUTH_API_URL}admin/${userId}/status`,
+        { isDisabled },
+        { headers: { Authorization: token } }
+    );
+    return res.data;
+};
+
+export const updateUserRoleAdmin = async (userId, isAdmin) => {
+    const token = sessionStorage.getItem('token') || window.localStorage.getItem('token');
+    const res = await axios.patch(
+        `${AUTH_API_URL}admin/${userId}/role`,
+        { isAdmin },
+        { headers: { Authorization: token } }
+    );
+    return res.data;
+};

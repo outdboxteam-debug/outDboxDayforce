@@ -14,6 +14,7 @@ import { Toaster } from 'react-hot-toast'
 import { useEffect } from 'react'
 import axios from 'axios'
 import useSessionSync from './Hooks/useSessionSync'
+import TopLoadingBar from './Components/Common/TopLoadingBar'
 
 function App() {
   useSessionSync();
@@ -46,6 +47,7 @@ function App() {
 
   return (
     <>
+      <TopLoadingBar />
       <Toaster />
       <Routes>
         <Route path='/:page' element={<ProtectedRoutes Component={HomePage} />} />

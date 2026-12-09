@@ -4,7 +4,6 @@ from models.task_models import TaskModel, SubmittedDetails,CommentsObj, UpdateSp
 from models.notification_models import NotificationModel
 from services.notification_service import NotificationService
 from datetime import datetime, timezone 
-from bson import ObjectId
 import io
 import time
 from fastapi.responses import StreamingResponse, JSONResponse
@@ -322,7 +321,7 @@ class taskService:
     @staticmethod
     def update_task(task_id, task: UpdateTaskModel, payload=None):
         try:
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
 
             if not existing_task:
                 return JSONResponse(status_code=404, content={"message": "Task not found"})
@@ -377,19 +376,37 @@ class taskService:
 
             # Perform the update
             result = task_collection.update_one(
-                {"_id": ObjectId(task_id)}, {"$set": new_task}
+                {"_id": task_id}, {"$set": new_task}
             )
 
             # Support @Mentions in description during updates
             sender_name = payload.get("userName") if payload and payload.get("userName") else new_task.get("CreatedBy", "Admin")
+            sender_email = payload.get("email") if payload else None
             # Handle @Mentions in description
             taskService._handle_mentions(
                 text=new_task.get("description"),
-                sender_name=new_task.get("CreatedBy", "Admin"),
+                sender_name=sender_name,
                 task_id=task_id,
                 task_title=new_task.get("title", "Task"),
                 context="task description"
             )
+
+            # Notify assigned user(s) of task edit
+            assigned_raw = new_task.get("assignedTo") or existing_task.get("assignedTo")
+            assigned_list = assigned_raw if isinstance(assigned_raw, list) else ([assigned_raw] if isinstance(assigned_raw, dict) else [])
+            for assignee in assigned_list:
+                assignee_email = assignee.get("useremail") if isinstance(assignee, dict) else None
+                if assignee_email and assignee_email != sender_email:
+                    NotificationService.create_notification(
+                        NotificationModel(
+                            recipientEmail=assignee_email,
+                            senderName=sender_name,
+                            taskId=str(task_id),
+                            taskTitle=new_task.get("title", "Task"),
+                            type="task_updated",
+                            message=f"Task '{new_task.get('title', 'Task')}' was updated by {sender_name}"
+                        )
+                    )
 
             taskService._clear_task_summary_cache()
             return JSONResponse(status_code=200, content={"message": "Task updated successfully"})
@@ -685,7 +702,7 @@ class taskService:
     def get_task_by_id(task_id):
         try:
             if len(task_id) == 24:
-                task = task_collection.find_one({"_id": ObjectId(task_id)})
+                task = task_collection.find_one({"_id": task_id})
             else:
                 # Support lookup by short ID prefix (e.g. 8 chars)
                 task = task_collection.find_one({"$expr": {"$eq": [{"$substrCP": [{"$toString": "$_id"}, 0, len(task_id)]}, task_id]}})
@@ -705,13 +722,39 @@ class taskService:
             return JSONResponse(status_code=500, content={"error": str(e)})
 
     @staticmethod
-    def delete_task(task_id):
+    def delete_task(task_id, payload=None):
         try:
-            result = task_collection.delete_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
+            if not existing_task:
+                return JSONResponse(
+                    status_code=404, content={"error": "Task not found"}
+                )
+
+            result = task_collection.delete_one({"_id": task_id})
             if result.deleted_count == 0:
                 return JSONResponse(
                     status_code=404, content={"error": "Task not found"}
                 )
+
+            sender_name = (payload.get("userName") or payload.get("email")) if payload else "Admin"
+            sender_email = payload.get("email") if payload else None
+            task_title = existing_task.get("title", "Task")
+            assigned_raw = existing_task.get("assignedTo")
+            assigned_list = assigned_raw if isinstance(assigned_raw, list) else ([assigned_raw] if isinstance(assigned_raw, dict) else [])
+            for assignee in assigned_list:
+                assignee_email = assignee.get("useremail") if isinstance(assignee, dict) else None
+                if assignee_email and assignee_email != sender_email:
+                    NotificationService.create_notification(
+                        NotificationModel(
+                            recipientEmail=assignee_email,
+                            senderName=sender_name,
+                            taskId=str(task_id),
+                            taskTitle=task_title,
+                            type="task_deleted",
+                            message=f"Task '{task_title}' was deleted by {sender_name}"
+                        )
+                    )
+
             taskService._clear_task_summary_cache()
             return JSONResponse(
                 status_code=200, content={"message": "Task deleted successfully"}
@@ -723,7 +766,7 @@ class taskService:
     # def update_user_submittion(task_id, user):
     #     try:
     #         task = task_collection.update_one(
-    #             {"_id": ObjectId(task_id)}, {"$set": {"assignedTo": user}}
+    #             {"_id": task_id}, {"$set": {"assignedTo": user}}
     #         )
     #         if task.modified_count == 0:
     #             return JSONResponse(
@@ -747,7 +790,7 @@ class taskService:
                 del new_Submission["comments"]
 
             # Get existing task for time aggregation and status update
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
             if not existing_task:
                 return JSONResponse(status_code=404, content={"error": "Task not found"})
 
@@ -803,7 +846,7 @@ class taskService:
                 update_query["actualStartDate"] = existing_task.get("plannedStartDate") or curr_time
 
             result = task_collection.update_one(
-                {"_id": ObjectId(task_id)},
+                {"_id": task_id},
                 {"$set": update_query},
             )
             if result.modified_count == 0 and result.matched_count == 0:
@@ -813,7 +856,7 @@ class taskService:
             taskService._clear_task_summary_cache()
             
             # Notify task owner
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
             if existing_task:
                 creator_id = existing_task.get("CreatedBy")
                 recipient_email = creator_id
@@ -863,7 +906,7 @@ class taskService:
     @staticmethod
     def update_user_comments(task_id, comments: list[CommentsObj]):
         try:
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
 
             if not existing_task:
                 return JSONResponse(status_code=404, content={"error": "Task not found"})
@@ -886,7 +929,7 @@ class taskService:
                 update_query = {"$set": {f"{assigned_to_prefix}.submittedDetails.comments": serialized_comments}}
 
             task_collection.update_one(
-                {"_id": ObjectId(task_id)},
+                {"_id": task_id},
                 update_query,
             )
             
@@ -952,7 +995,7 @@ class taskService:
     @staticmethod 
     def update_task_status(task_id, status):
         try:
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
 
             if not existing_task:
                 return JSONResponse(status_code=404, content={"message": "Task not found"})
@@ -978,7 +1021,7 @@ class taskService:
 
             # Perform the update
             result = task_collection.update_one(
-                {"_id": ObjectId(task_id)}, {"$set": new_task}
+                {"_id": task_id}, {"$set": new_task}
             )
 
             # Notify task owner or assignee
@@ -1021,7 +1064,7 @@ class taskService:
     @staticmethod
     def update_task_spent_time(task_id, spent_time_data: UpdateSpentTimeModel, payload):
         try:
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
 
             if not existing_task:
                 return JSONResponse(status_code=404, content={"message": "Task not found"})
@@ -1083,7 +1126,7 @@ class taskService:
                 update_query["$push"] = {"spentTimeHistory": history_entry}
 
             task_collection.update_one(
-                {"_id": ObjectId(task_id)},
+                {"_id": task_id},
                 update_query
             )
 
@@ -1348,7 +1391,7 @@ class taskService:
     @staticmethod
     def update_task_subtasks(task_id, subTasks: list[SubTaskModel]):
         try:
-            existing_task = task_collection.find_one({"_id": ObjectId(task_id)})
+            existing_task = task_collection.find_one({"_id": task_id})
 
             if not existing_task:
                 return JSONResponse(status_code=404, content={"message": "Task not found"})
@@ -1356,7 +1399,7 @@ class taskService:
             serialized_subtasks = [st.model_dump() for st in subTasks]
 
             result = task_collection.update_one(
-                {"_id": ObjectId(task_id)}, 
+                {"_id": task_id}, 
                 {"$set": {"subTasks": serialized_subtasks, "updatedAt": datetime.now(timezone.utc)}}
             )
 

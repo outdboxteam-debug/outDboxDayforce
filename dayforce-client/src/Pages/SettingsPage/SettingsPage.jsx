@@ -2,6 +2,7 @@ import { toast } from 'react-hot-toast';
 import { UpdateUserDetail, GetUsers, ChangeUserPassword } from '../../Api/User';
 import { getFile_by_id, getFile_by_filename } from '../../Api/Files';
 import DefaultProfileImage from '../../assets/Images/profileImage.png'
+import ManageUsers from '../../Components/Settings/ManageUsers'
 const DefaultProfileImagePlaceholder = "https://via.placeholder.com/150";
 import { useState, useEffect } from 'react';
 
@@ -299,13 +300,13 @@ const SettingsPage = () => {
 
       <div id="settings-tabs-section" className="bg-white border-b border-gray-200 px-8">
         <nav className="flex gap-8">
-          {["Basic Information", "Employment Details", "Address Information", "Change Password"].map((tab) => (
+          {["Basic Information", "Employment Details", "Address Information", "Change Password", ...(user?.isAdmin ? ["Manage Users"] : [])].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-1 py-4 border-b-2 font-medium text-sm transition-all ${activeTab === tab
-                ? "border-blue-600 text-blue-600 font-semibold"
-                : "border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300"
+                ? "border-[#e8dc79] text-[#e8dc79] font-semibold"
+                : "border-transparent text-[#adc2c4] hover:text-white hover:border-[#2b5b60]"
                 }`}
             >
               {tab}
@@ -760,6 +761,10 @@ const SettingsPage = () => {
                   </button>
                 </div>
               </form>
+            )}
+
+            {activeTab === "Manage Users" && user?.isAdmin && (
+              <ManageUsers />
             )}
           </div>
         </div>

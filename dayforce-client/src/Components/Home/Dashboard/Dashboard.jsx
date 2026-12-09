@@ -130,10 +130,6 @@ const Dashboard = () => {
             <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
               <FaSpinner className="text-orange-600 text-xl animate-spin-slow" />
             </div>
-            <div className="flex items-center gap-1 text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded-full">
-              <FaMinus />
-              <span>Active</span>
-            </div>
           </div>
           <div className="mb-2">
             <h3 className="text-3xl font-bold text-gray-900">{taskData?.In_Progress || 0}</h3>
@@ -170,10 +166,6 @@ const Dashboard = () => {
             <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
               <FaExclamationTriangle className="text-red-600 text-xl" />
             </div>
-            <div className="flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded-full">
-              <FaArrowDown />
-              <span>Action</span>
-            </div>
           </div>
           <div className="mb-2">
             <h3 className="text-3xl font-bold text-gray-900">{taskData?.Over_Due || 0}</h3>
@@ -189,10 +181,6 @@ const Dashboard = () => {
           <div className="flex items-start justify-between mb-4">
             <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
               <FaTimesCircle className="text-gray-600 text-xl" />
-            </div>
-            <div className="flex items-center gap-1 text-xs font-medium text-gray-600 bg-gray-50 px-2 py-1 rounded-full">
-              <FaCheckCircle className="text-green-500" />
-              <span>Final</span>
             </div>
           </div>
           <div className="mb-2">
