@@ -10,7 +10,7 @@ import {
 } from "react-icons/fa";
 import { AddTask, updateTask } from "../../../Api/Task";
 import { GetAllUsers } from "../../../Api/User";
-import { getProjects, createProject, getTeams, createTeam } from "../../../Api/Organization";
+import { getProjects, createProject, deleteProject, getTeams, createTeam, deleteTeam } from "../../../Api/Organization";
 import Loader from "../../../Loader";
 import { toast } from 'react-hot-toast';
 import RichTextEditor from '../../Common/RichTextEditor';
@@ -36,6 +36,8 @@ const CreateTask = ({ taskParams }) => {
   ];
   const [projects, setProjects] = useState(defaultProjects);
   const [teams, setTeams] = useState(defaultTeams);
+  const [dbProjects, setDbProjects] = useState([]);
+  const [dbTeams, setDbTeams] = useState([]);
   // State Management
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -113,6 +115,8 @@ const CreateTask = ({ taskParams }) => {
     const loadOrgOptions = async () => {
       try {
         const [projList, teamList] = await Promise.all([getProjects(), getTeams()]);
+        setDbProjects(projList);
+        setDbTeams(teamList);
         const projNames = projList.map((p) => p.name).filter(Boolean);
         const teamNames = teamList.map((t) => t.name).filter(Boolean);
         setProjects(Array.from(new Set([...defaultProjects, ...projNames])));
@@ -369,24 +373,54 @@ const CreateTask = ({ taskParams }) => {
                         Project <span className="text-red-500">*</span>
                       </label>
                       {userData?.isAdmin && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const name = window.prompt("Enter new Project title:");
-                            if (!name || !name.trim()) return;
-                            try {
-                              await createProject(name.trim());
-                              setProjects((prev) => Array.from(new Set([...prev, name.trim()])));
-                              setTaskDetails((prev) => ({ ...prev, project: name.trim() }));
-                              toast.success("Project added");
-                            } catch (err) {
-                              toast.error(err?.response?.data?.error || "Failed to add project");
-                            }
-                          }}
-                          className="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1"
-                        >
-                          <FaPlus className="text-[10px]" /> Add Project
-                        </button>
+                        <div className="flex items-center gap-3">
+                          {taskDetails.project && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const selectedName = taskDetails.project;
+                                if (!window.confirm(`Remove project "${selectedName}"?`)) return;
+                                const match = dbProjects.find((p) => p.name === selectedName);
+                                try {
+                                  if (match?.id) {
+                                    await deleteProject(match.id);
+                                    setDbProjects((prev) => prev.filter((p) => p.id !== match.id));
+                                  }
+                                  setProjects((prev) => prev.filter((p) => p !== selectedName));
+                                  setTaskDetails((prev) => ({ ...prev, project: "" }));
+                                  toast.success("Project removed");
+                                } catch (err) {
+                                  toast.error(err?.response?.data?.error || "Failed to remove project");
+                                }
+                              }}
+                              className="text-xs font-semibold text-red-400 hover:underline flex items-center gap-1"
+                            >
+                              <FaTrash className="text-[10px]" /> Remove
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const name = window.prompt("Enter new Project title:");
+                              if (!name || !name.trim()) return;
+                              const trimmed = name.trim();
+                              try {
+                                const res = await createProject(trimmed);
+                                if (res?.project) {
+                                  setDbProjects((prev) => [...prev, res.project]);
+                                }
+                                setProjects((prev) => Array.from(new Set([...prev, trimmed])));
+                                setTaskDetails((prev) => ({ ...prev, project: trimmed }));
+                                toast.success("Project added");
+                              } catch (err) {
+                                toast.error(err?.response?.data?.error || "Failed to add project");
+                              }
+                            }}
+                            className="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1"
+                          >
+                            <FaPlus className="text-[10px]" /> Add Project
+                          </button>
+                        </div>
                       )}
                     </div>
                     <div className="relative">
@@ -416,24 +450,54 @@ const CreateTask = ({ taskParams }) => {
                         Team <span className="text-red-500">*</span>
                       </label>
                       {userData?.isAdmin && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const name = window.prompt("Enter new Team name:");
-                            if (!name || !name.trim()) return;
-                            try {
-                              await createTeam(name.trim());
-                              setTeams((prev) => Array.from(new Set([...prev, name.trim()])));
-                              setTaskDetails((prev) => ({ ...prev, team: name.trim() }));
-                              toast.success("Team added");
-                            } catch (err) {
-                              toast.error(err?.response?.data?.error || "Failed to add team");
-                            }
-                          }}
-                          className="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1"
-                        >
-                          <FaPlus className="text-[10px]" /> Add Team
-                        </button>
+                        <div className="flex items-center gap-3">
+                          {taskDetails.team && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const selectedName = taskDetails.team;
+                                if (!window.confirm(`Remove team "${selectedName}"?`)) return;
+                                const match = dbTeams.find((t) => t.name === selectedName);
+                                try {
+                                  if (match?.id) {
+                                    await deleteTeam(match.id);
+                                    setDbTeams((prev) => prev.filter((t) => t.id !== match.id));
+                                  }
+                                  setTeams((prev) => prev.filter((t) => t !== selectedName));
+                                  setTaskDetails((prev) => ({ ...prev, team: "" }));
+                                  toast.success("Team removed");
+                                } catch (err) {
+                                  toast.error(err?.response?.data?.error || "Failed to remove team");
+                                }
+                              }}
+                              className="text-xs font-semibold text-red-400 hover:underline flex items-center gap-1"
+                            >
+                              <FaTrash className="text-[10px]" /> Remove
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const name = window.prompt("Enter new Team name:");
+                              if (!name || !name.trim()) return;
+                              const trimmed = name.trim();
+                              try {
+                                const res = await createTeam(trimmed);
+                                if (res?.team) {
+                                  setDbTeams((prev) => [...prev, res.team]);
+                                }
+                                setTeams((prev) => Array.from(new Set([...prev, trimmed])));
+                                setTaskDetails((prev) => ({ ...prev, team: trimmed }));
+                                toast.success("Team added");
+                              } catch (err) {
+                                toast.error(err?.response?.data?.error || "Failed to add team");
+                              }
+                            }}
+                            className="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1"
+                          >
+                            <FaPlus className="text-[10px]" /> Add Team
+                          </button>
+                        </div>
                       )}
                     </div>
                     <div className="relative">
